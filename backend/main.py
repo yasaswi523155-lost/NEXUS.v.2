@@ -26,6 +26,8 @@ from backend.app.common.simulation.api import router as simulation_router
 from backend.app.modules.module_4_driver_drowsiness.api import router as laptop_camera_router
 from backend.modules.intelligent_modules import router as intelligent_modules_router
 from backend.routes.accident_spots import router as accident_spots_router
+from backend.hardware.serial_bridge import SerialBridge
+import httpx
 
 
 @asynccontextmanager
@@ -37,7 +39,28 @@ async def lifespan(application: FastAPI):
     application.state.simulation = SimulationService(application.state.runtime)
     application.state.drowsiness = DrowsinessService(application.state.runtime)
     application.state.privacy = PrivacyService()
+    application.state.serial_bridge = None
+
+    if settings.serial_bridge_enabled:
+        def post_reading(payload: dict) -> None:
+            try:
+                httpx.post(
+                    f"http://127.0.0.1:{settings.api_port}/api/sensors/readings",
+                    json=payload,
+                    timeout=2,
+                )
+            except httpx.HTTPError:
+                pass
+
+        application.state.serial_bridge = SerialBridge(
+            post_reading,
+            port=settings.serial_port,
+            baud_rate=settings.serial_baud,
+        )
+        application.state.serial_bridge.start()
     yield
+    if application.state.serial_bridge is not None:
+        application.state.serial_bridge.stop()
     application.state.drowsiness.stop_camera()
     application.state.drowsiness.close()
     application.state.simulation.stop()

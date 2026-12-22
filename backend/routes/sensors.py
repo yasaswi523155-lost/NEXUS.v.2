@@ -45,6 +45,10 @@ async def ingest_reading(request: Request, message: Esp32SensorMessage):
              updated_at=excluded.updated_at""",
         (message.device_id, message.firmware_version, timestamp.isoformat(), now.isoformat()),
     )
+    primary_sensor_valid = bool(
+        (message.sensor_validity.ultrasonic and message.ultrasonic is not None)
+        or (message.sensor_validity.ldr and message.ldr_raw is not None)
+    )
     try:
         connection.execute(
             """INSERT INTO sensor_readings
@@ -64,7 +68,7 @@ async def ingest_reading(request: Request, message: Esp32SensorMessage):
                 message.gyroscope.y_dps if message.gyroscope else None,
                 message.gyroscope.z_dps if message.gyroscope else None,
                 message.ldr_raw,
-                int(all(vars(message.sensor_validity).values())),
+                int(primary_sensor_valid),
                 now.isoformat(),
             ),
         )

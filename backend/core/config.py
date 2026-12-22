@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     api_database_path: str = "instance/roadguard.db"
     simulation_enabled: bool = False
     api_secret_key: str = "roadguard-development-only-change-me"
+    serial_port: str | None = None
+    serial_baud: int = 115200
+    serial_bridge_enabled: bool = True
 
     @property
     def database_path(self) -> Path:
