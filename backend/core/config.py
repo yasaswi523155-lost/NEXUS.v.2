@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     serial_port: str | None = None
     serial_baud: int = 115200
     serial_bridge_enabled: bool = True
+    mock_hardware_enabled: bool = False
+    mock_hardware_interval_seconds: float = 1.0
 
     @property
     def database_path(self) -> Path:

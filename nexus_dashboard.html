@@ -1249,7 +1249,10 @@
 
       function getSensorValidity(sensor) {
         const validity = sensor && sensor.sensor_validity || {};
-        const liveSource = sensor && sensor.source === "ESP32_SENSOR" && isRecent(sensor.timestamp);
+        const liveSource = sensor
+          && ["ESP32_SENSOR", "MOCK_HARDWARE_SENSOR"].includes(sensor.source)
+          && isRecent(sensor.timestamp);
+        const mockSource = sensor && sensor.source === "MOCK_HARDWARE_SENSOR";
         const ultrasonic = liveSource && validity.ultrasonic === true
           && Number.isFinite(sensor.ultrasonic_cm) && sensor.ultrasonic_cm >= 2 && sensor.ultrasonic_cm <= 400;
         const light = liveSource && validity.ldr === true
@@ -1258,7 +1261,7 @@
           && [sensor.accel_x, sensor.accel_y, sensor.accel_z].every(Number.isFinite);
         const gyro = liveSource && validity.mpu6050_gyro === true
           && [sensor.gyro_x, sensor.gyro_y, sensor.gyro_z].every(Number.isFinite);
-        return { liveSource, ultrasonic, light, accel, gyro, any: ultrasonic || light || accel || gyro };
+        return { liveSource, mockSource, ultrasonic, light, accel, gyro, any: ultrasonic || light || accel || gyro };
       }
 
       function analyzeContext(data) {
@@ -1479,10 +1482,11 @@
         setBadge("api-badge", "API · CONNECTED", true);
         const serial = data.hardware_serial || {};
         const serialLabel = serial.port ? ` · ${serial.port}` : "";
+        const mockLabel = analysis.validity.mockSource ? " · MOCK DEMO" : "";
         setBadge(
           "esp32-badge",
           sensorLive
-            ? `ESP32 · CONNECTED${serialLabel}`
+            ? `ESP32 · ${analysis.validity.mockSource ? "MOCK DEMO" : "CONNECTED"}${mockLabel}${serialLabel}`
             : serial.state === "CONNECTED"
               ? `ESP32 · SERIAL CONNECTED${serialLabel}`
               : serial.state === "WAITING"

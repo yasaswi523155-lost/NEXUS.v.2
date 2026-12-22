@@ -73,6 +73,7 @@ async def safety_context(request: Request):
            FROM alerts WHERE acknowledged = 0 ORDER BY id DESC LIMIT 50"""
     ).fetchall()
     serial_bridge = getattr(request.app.state, "serial_bridge", None)
+    mock_hardware = getattr(request.app.state, "mock_hardware", None)
     return {
         "mode": snapshot["mode"],
         "simulation": snapshot["simulation"],
@@ -111,6 +112,11 @@ async def safety_context(request: Request):
             "state": "DISABLED",
             "port": None,
             "detail": "Serial bridge is disabled.",
+            "last_packet_at": None,
+        },
+        "mock_hardware": mock_hardware.status() if mock_hardware is not None else {
+            "state": "DISABLED",
+            "detail": "Mock hardware is disabled.",
             "last_packet_at": None,
         },
     }

@@ -114,6 +114,7 @@ async def ingest_reading(request: Request, message: Esp32SensorMessage):
         timestamp.isoformat(),
         {"device_id": message.device_id, "sequence_number": message.sequence_number},
     )
+    simulated_source = message.device_id.startswith("MOCK-HARDWARE")
     request.app.state.runtime.update("sensor", {
         "ultrasonic_cm": message.ultrasonic.distance_cm if message.ultrasonic else None,
         "accel_x": message.acceleration.x_g if message.acceleration else None,
@@ -135,7 +136,7 @@ async def ingest_reading(request: Request, message: Esp32SensorMessage):
             else "DARK" if message.ldr_raw is not None
             else "UNKNOWN"
         ),
-        "source": "ESP32_SENSOR",
+        "source": "MOCK_HARDWARE_SENSOR" if simulated_source else "ESP32_SENSOR",
         "timestamp": timestamp.isoformat(),
         "device_id": message.device_id,
         "vibration": message.vibration,

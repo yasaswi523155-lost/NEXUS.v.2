@@ -27,6 +27,7 @@ from backend.app.modules.module_4_driver_drowsiness.api import router as laptop_
 from backend.modules.intelligent_modules import router as intelligent_modules_router
 from backend.routes.accident_spots import router as accident_spots_router
 from backend.hardware.serial_bridge import SerialBridge
+from backend.hardware.mock_hardware import MockHardwareService
 import httpx
 
 
@@ -40,18 +41,25 @@ async def lifespan(application: FastAPI):
     application.state.drowsiness = DrowsinessService(application.state.runtime)
     application.state.privacy = PrivacyService()
     application.state.serial_bridge = None
+    application.state.mock_hardware = None
 
-    if settings.serial_bridge_enabled:
-        def post_reading(payload: dict) -> None:
-            try:
-                httpx.post(
-                    f"http://127.0.0.1:{settings.api_port}/api/sensors/readings",
-                    json=payload,
-                    timeout=2,
-                )
-            except httpx.HTTPError:
-                pass
+    def post_reading(payload: dict) -> None:
+        try:
+            httpx.post(
+                f"http://127.0.0.1:{settings.api_port}/api/sensors/readings",
+                json=payload,
+                timeout=2,
+            )
+        except httpx.HTTPError:
+            pass
 
+    if settings.mock_hardware_enabled:
+        application.state.mock_hardware = MockHardwareService(
+            post_reading,
+            interval_seconds=settings.mock_hardware_interval_seconds,
+        )
+        application.state.mock_hardware.start()
+    elif settings.serial_bridge_enabled:
         application.state.serial_bridge = SerialBridge(
             post_reading,
             port=settings.serial_port,
@@ -61,6 +69,8 @@ async def lifespan(application: FastAPI):
     yield
     if application.state.serial_bridge is not None:
         application.state.serial_bridge.stop()
+    if application.state.mock_hardware is not None:
+        application.state.mock_hardware.stop()
     application.state.drowsiness.stop_camera()
     application.state.drowsiness.close()
     application.state.simulation.stop()
