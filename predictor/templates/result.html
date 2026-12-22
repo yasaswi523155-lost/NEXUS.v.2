@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block content %}
+<h2>Result</h2>
+<div class="row"><div class="col-md-5"><div class="card mb-3"><div class="card-body text-center">
+<div class="text-muted">Estimated risk level</div>
+<div class="display-4 fw-bold {% if rec.risk_level == 'High' %}text-danger{% elif rec.risk_level == 'Medium' %}text-warning{% else %}text-success{% endif %}">{{ rec.risk_level }}</div>
+<div>Probability of a severe accident (if one occurs): <b>{{ percent }}%</b></div></div></div>
+<div class="card"><div class="card-header">Your inputs</div><ul class="list-group list-group-flush">
+<li class="list-group-item">Weather: {{ rec.weather }}</li><li class="list-group-item">Road type: {{ rec.road_type }}</li>
+<li class="list-group-item">Light: {{ rec.light }}</li><li class="list-group-item">Vehicle: {{ rec.vehicle_type }}</li>
+<li class="list-group-item">Location: {{ rec.area_type }}</li><li class="list-group-item">Speed limit: {{ rec.speed_limit }} mph</li>
+<li class="list-group-item">Hour: {{ rec.hour }}:00</li></ul></div></div>
+<div class="col-md-7"><div class="card mb-3"><div class="card-header">Main contributing factors</div><ul class="list-group list-group-flush">
+{% for f in rec.factors %}<li class="list-group-item">{{ f }}</li>{% endfor %}</ul></div>
+<div class="card"><div class="card-header">Prevention recommendations</div><ul class="list-group list-group-flush">
+{% for r in rec.recommendations %}<li class="list-group-item">{{ r }}</li>{% endfor %}</ul></div></div></div>
+<p class="text-muted small mt-3">Risk levels use thresholds chosen by the developer (Low &lt; 33%, Medium &lt; 60%, High otherwise). This is an estimate from historical patterns, not a prediction of a specific event.</p>
+<a class="btn btn-primary" href="{% url 'predict' %}">New prediction</a> <a class="btn btn-outline-secondary" href="{% url 'history' %}">History</a>
+{% endblock %}

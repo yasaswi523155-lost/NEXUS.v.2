@@ -1,0 +1,38 @@
+{% macro module_card(code, name, status) %}
+<article class="module-card">
+  <span class="module-code">{{ code }}</span>
+  <h3>{{ name }}</h3>
+  <span class="status-pill">{{ status }}</span>
+</article>
+{% endmacro %}
+
+{% macro nav_icon(name) %}
+<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {% if name == "dashboard" %}
+  <rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/>
+  <rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>
+  {% elif name == "gantry" %}
+  <path d="M4 20h16M6 20l2-15h8l2 15M8 9h8M9 13h6"/>
+  <path d="M12 5V2m-3 4a4 4 0 0 1 6 0"/>
+  {% elif name == "vehicle" %}
+  <path d="m5 11 1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11"/>
+  <path d="M4 11h16l1 2v5H3v-5l1-2Zm2 7v2m12-2v2"/><circle cx="7" cy="14.5" r=".7"/><circle cx="17" cy="14.5" r=".7"/>
+  {% elif name == "incident" %}
+  <path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4m0 3h.01"/>
+  {% elif name == "risk" %}
+  <path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M16 6h4v4"/>
+  {% elif name == "driver" %}
+  <path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/>
+  <circle cx="12" cy="12" r="2.5"/>
+  {% elif name == "privacy" %}
+  <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>
+  {% elif name == "alerts" %}
+  <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/>
+  {% elif name == "analytics" %}
+  <path d="M4 19V5m0 14h17"/><path d="M8 16v-4m4 4V8m4 8v-6m4 6V5"/>
+  {% elif name == "settings" %}
+  <circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4L7.3 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2Z" transform="translate(-1 -2)"/>
+  {% endif %}
+</svg>
+{% endmacro %}

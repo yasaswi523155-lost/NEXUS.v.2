@@ -1,0 +1,1845 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050B14">
+  <title>NEXUS | Intelligent Road Safety System</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/static/css/intro.css?v=1">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #F4F6F9;
+      --panel: #FFFFFF;
+      --panel-raised: #F8FAFC;
+      --border: #C8D4E3;
+      --text: #14213D;
+      --muted: #52617A;
+      --subtle: #68778D;
+      --accent: #2563EB;
+      --accent-soft: #EFF6FF;
+      --accent-border: #BFDBFE;
+      --camera-bg: #FFFFFF;
+      --track-bg: #E2E8F0;
+      --gauge-track: #CBD5E1;
+      --gauge-major: #475569;
+      --green: #15803D;
+      --amber: #B45309;
+      --red: #DC2626;
+      --risk-alert-bg: #FEF2F2;
+      --risk-alert-border: #FCA5A5;
+      --risk-alert-text: #991B1B;
+      --shadow: 0 8px 26px rgba(20, 33, 61, .12);
+      --glass-shadow: 0 8px 22px rgba(20, 33, 61, .08), inset 0 1px 0 rgba(255, 255, 255, .95);
+      --radius: 12px;
+      --space: 16px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #050B14;
+      --panel: #12243A;
+      --panel-raised: #0B1728;
+      --border: #214B78;
+      --text: #EAF4FF;
+      --muted: #AAB9CA;
+      --subtle: #8798AD;
+      --accent: #00D4FF;
+      --accent-soft: #0B1728;
+      --accent-border: #007BFF;
+      --camera-bg: #050B14;
+      --track-bg: #0B1728;
+      --gauge-track: #214B78;
+      --gauge-major: #AAB9CA;
+      --green: #00D4FF;
+      --amber: #FF8A00;
+      --red: #FF3344;
+      --risk-alert-bg: #3A1019;
+      --risk-alert-border: #FF3344;
+      --risk-alert-text: #EAF4FF;
+      --shadow: 0 8px 26px rgba(0, 0, 0, .35);
+      --glass-shadow: 0 8px 22px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button { font: inherit; }
+
+    .app-shell {
+      width: min(100%, 1920px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 12px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      min-height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--space);
+    }
+
+    .console-logo {
+      height: 72px;
+      width: auto;
+      max-width: 440px;
+      object-fit: contain;
+      object-position: left center;
+      margin-right: auto;
+      filter: brightness(1.35) contrast(1.22) saturate(1.12);
+    }
+
+    :root[data-theme="light"] .console-logo {
+      filter: none;
+    }
+
+    .brand h1 {
+      height: 68px;
+      margin: 0;
+      line-height: 68px;
+    }
+
+    .brand h1::before {
+      content: "";
+      display: block;
+      width: 170px;
+      height: 68px;
+      background: url("/static/assets/nexus-ui-emblem.png") left center / contain no-repeat;
+    }
+
+    .brand-logo {
+      display: none !important;
+      width: 210px;
+      max-width: 100%;
+      height: auto;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .brand p {
+      margin: 1px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .025em;
+    }
+
+    .header-right {
+      width: auto;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge, .clock, .theme-toggle {
+      min-height: 31px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: .035em;
+      white-space: nowrap;
+    }
+
+    .theme-toggle {
+      min-height: 31px;
+      padding: 0 10px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .badge::before {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 7px;
+      border-radius: 50%;
+      background: var(--subtle);
+      content: "";
+    }
+
+    .badge.simulation { color: var(--accent); border-color: var(--accent-border); }
+    .badge.simulation::before { background: var(--accent); }
+    .badge.status-good::before { background: var(--accent); }
+    .badge.status-warn::before { background: var(--subtle); }
+    .clock {
+      min-width: 84px;
+      justify-content: center;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dashboard {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(300px, 1.06fr) minmax(380px, 1.34fr) minmax(280px, 1fr);
+      grid-template-rows: minmax(0, 1.05fr) minmax(0, .95fr);
+      grid-template-areas:
+        "cards meter system"
+        "cards camera system";
+      gap: 12px;
+    }
+
+    .panel, .metric-card {
+      min-width: 0;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .meter-panel {
+      grid-area: meter;
+      padding: 10px 12px;
+    }
+    .meter-panel .panel-heading { min-height: 20px; margin-bottom: 6px; }
+    .meter-panel .gauge-wrap { max-width: 280px; }
+    .meter-panel .risk-summary { gap: 8px; margin: 0; }
+    .meter-panel .risk-checklist { margin-top: 5px; }
+    .meter-panel .risk-action { margin-top: 4px; }
+    .camera-panel { grid-area: camera; }
+    .metrics-grid { grid-area: cards; }
+    .system-panel { grid-area: system; }
+
+    .panel-heading {
+      min-height: 24px;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-heading h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    .eyebrow {
+      color: var(--subtle);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+
+    .tiny-tag {
+      padding: 4px 7px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      white-space: nowrap;
+    }
+
+    .gauge-wrap {
+      width: 100%;
+      max-width: 390px;
+      margin: 0 auto;
+    }
+
+    #risk-gauge {
+      display: block;
+      width: 100%;
+      overflow: visible;
+    }
+
+    .gauge-track, .gauge-zone {
+      fill: none;
+      stroke-linecap: round;
+    }
+
+    .gauge-track { stroke: var(--gauge-track); stroke-width: 13; }
+    .gauge-zone { stroke-width: 11; opacity: .8; }
+    .gauge-zone.low { stroke: var(--green); }
+    .gauge-zone.medium { stroke: var(--amber); }
+    .gauge-zone.high { stroke: var(--red); }
+    .gauge-tick { stroke: var(--subtle); stroke-width: 1.5; }
+    .gauge-tick.major { stroke: var(--gauge-major); stroke-width: 2; }
+    .gauge-number {
+      fill: var(--muted);
+      font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+    .gauge-needle {
+      stroke: #2563eb;
+      stroke-width: 3;
+      stroke-linecap: round;
+      transition: x2 .7s cubic-bezier(.2,.8,.2,1), y2 .7s cubic-bezier(.2,.8,.2,1);
+    }
+    .gauge-hub { fill: var(--panel); stroke: var(--text); stroke-width: 4; }
+
+    .risk-summary {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 12px;
+      margin: -4px 0 2px;
+    }
+
+    .risk-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 750;
+    }
+
+    .risk-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--subtle);
+    }
+
+    .risk-score {
+      color: var(--text);
+      font: 700 24px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .risk-score[hidden] { display: none; }
+
+    .risk-caption {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    .risk-checklist {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .risk-check {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+    .risk-check strong { color: var(--text); font-size: 10px; }
+    .risk-check-status { min-width: 0; overflow-wrap: anywhere; }
+    .risk-check-dot {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 7px;
+      border-radius: 50%;
+      background: var(--subtle);
+    }
+    .risk-check[data-ready="true"] .risk-check-dot { background: var(--accent); }
+    .risk-action {
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.3;
+    }
+
+    .meter-divider {
+      height: 1px;
+      margin: 15px 0 13px;
+      border: 0;
+      background: var(--border);
+    }
+
+    .action-button {
+      min-height: 36px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-raised);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 750;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+
+    .action-button:hover { border-color: var(--accent); }
+    .action-button:active { transform: translateY(1px); }
+
+    .camera-frame {
+      position: relative;
+      flex: 0 1 auto;
+      min-height: 0;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      background:
+        radial-gradient(ellipse at 50% 70%, rgba(37, 99, 235, .09), transparent 58%),
+        var(--camera-bg);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(10px);
+      display: grid;
+      place-items: center;
+    }
+
+    .camera-frame .live-preview {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: var(--camera-bg);
+      display: none;
+    }
+
+    .camera-frame.is-live .live-preview { display: block; }
+    .camera-placeholder {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .camera-frame.is-live .camera-placeholder { display: none; }
+    .face-icon { width: clamp(74px, 10vw, 120px); height: auto; opacity: .74; }
+    .camera-title { color: var(--text); font-size: 13px; font-weight: 700; }
+    .camera-message { max-width: 280px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+
+    .camera-controls {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .action-button.primary {
+      flex: 0 0 auto;
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .action-button.secondary { min-height: 32px; padding: 6px 9px; }
+    .action-button:focus-visible, .theme-toggle:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .metrics-grid {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric-card {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 5px;
+      overflow: hidden;
+    }
+
+    .metric-top {
+      flex: 0 0 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .metric-title { color: var(--muted); font-size: 11px; font-weight: 650; }
+    .metric-note { color: var(--subtle); font-size: 9px; line-height: 1.3; }
+    .metric-value {
+      flex: 0 0 auto;
+      margin-top: 2px;
+      color: var(--text);
+      font: 700 clamp(20px, 2vw, 27px) ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .metric-value.is-waiting {
+      font: 650 13px ui-sans-serif, system-ui, sans-serif;
+      white-space: normal;
+    }
+
+    .metric-unit { margin-left: 4px; color: var(--muted); font: 500 11px var(--font, sans-serif); }
+    .trend {
+      width: 72px;
+      height: 28px;
+      flex: 0 0 auto;
+      overflow: visible;
+    }
+    .trend path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .trend circle { fill: var(--accent); }
+
+    .level-track {
+      height: 5px;
+      margin-top: 9px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: var(--track-bg);
+    }
+    .level-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+      transition: width .45s ease;
+    }
+
+    .driver-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 750;
+    }
+    .driver-status::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      content: "";
+    }
+    .driver-status[data-state="WARNING"]::before { background: var(--amber); }
+    .driver-status[data-state="DROWSY"]::before { background: var(--red); }
+    .driver-status[data-state="UNKNOWN"]::before,
+    .driver-status[data-state="NO FACE"]::before { background: var(--subtle); }
+    .driver-status[data-state="CAMERA IS OFF"]::before,
+    .driver-status[data-state="WAITING FOR SENSOR"]::before { background: var(--subtle); }
+
+    .assistant-panel {
+      flex: 1;
+      min-height: 0;
+      margin: 0;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      background: var(--panel);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .assistant-heading {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .assistant-heading h3 { margin: 0; font-size: 12px; }
+    .assistant-state {
+      color: var(--accent);
+      font-size: 8px;
+      font-weight: 750;
+      letter-spacing: .06em;
+      white-space: nowrap;
+    }
+
+    .assistant-messages {
+      flex: 1;
+      min-height: 74px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 2px;
+      scrollbar-color: var(--subtle) transparent;
+      scrollbar-width: thin;
+    }
+
+    .assistant-message {
+      max-width: 94%;
+      padding: 8px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px 8px 8px 2px;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 10px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .assistant-message.user {
+      align-self: flex-end;
+      border-color: var(--accent-border);
+      border-radius: 8px 8px 2px 8px;
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .assistant-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .assistant-prompt {
+      min-height: 25px;
+      padding: 4px 7px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 9px;
+    }
+
+    .assistant-prompt:hover { border-color: var(--accent); color: var(--accent); }
+
+    .assistant-form {
+      display: flex;
+      gap: 7px;
+    }
+
+    .assistant-input {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      padding: 0 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--panel);
+      color: var(--text);
+      font: inherit;
+      font-size: 10px;
+    }
+
+    .assistant-input:focus-visible, .assistant-prompt:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    #high-risk-overlay {
+      position: fixed;
+      z-index: 1200;
+      inset: 0;
+      background: rgba(220, 38, 38, .16);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.risk-high #high-risk-overlay {
+      animation: risk-screen-blink 1s steps(1, end) infinite;
+    }
+
+    @keyframes risk-screen-blink {
+      0%, 49% { opacity: .8; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .risk-alert-banner {
+      position: fixed;
+      z-index: 1201;
+      top: 12px;
+      left: 50%;
+      width: min(620px, calc(100vw - 24px));
+      min-height: 46px;
+      padding: 7px 10px 7px 14px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--risk-alert-border);
+      border-radius: 10px;
+      background: var(--risk-alert-bg);
+      box-shadow: var(--shadow);
+      color: var(--risk-alert-text);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .035em;
+    }
+
+    .risk-alert-banner[hidden] { display: none; }
+    .risk-alert-actions { display: flex; align-items: center; gap: 10px; }
+    .buzzer-status {
+      color: var(--red);
+      font: 700 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: nowrap;
+    }
+    .risk-alert-banner .action-button {
+      min-height: 30px;
+      padding: 5px 9px;
+      border-color: var(--risk-alert-border);
+      background: var(--risk-alert-bg);
+      color: var(--risk-alert-text);
+    }
+
+    .badge, .clock, .theme-toggle, .tiny-tag, .action-button,
+    .assistant-message, .assistant-prompt, .assistant-input, .risk-alert-banner {
+      border-width: 2px;
+    }
+
+    @media (min-width: 1200px) {
+      .camera-panel { padding: 12px; }
+      .camera-panel .panel-heading { margin-bottom: 8px; }
+      .camera-panel .camera-controls { margin-top: 6px; }
+    }
+
+    @media (min-width: 1100px) and (min-height: 650px) {
+      .app-shell { height: 100vh; height: 100dvh; min-height: 650px; }
+    }
+
+    @media (min-width: 850px) and (max-width: 1199px) {
+      .app-shell {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        padding: 10px 12px;
+        gap: 10px;
+      }
+      .topbar { min-height: 76px; gap: 10px; }
+      .console-logo { height: 64px; max-width: 360px; }
+      .brand-logo { width: 184px; }
+      .brand p { margin-top: 5px; font-size: 11px; }
+      .header-right { gap: 6px; }
+      .badge, .clock, .theme-toggle { min-height: 26px; padding: 0 8px; font-size: 9px; }
+      .dashboard {
+        grid-template-columns: minmax(260px, 1.1fr) minmax(310px, 1.3fr) minmax(220px, .95fr);
+        grid-template-rows: minmax(0, 1.05fr) minmax(0, .95fr);
+        grid-template-areas:
+          "cards meter system"
+          "cards camera system";
+        gap: 10px;
+      }
+      .panel { padding: 10px; }
+      .panel-heading { min-height: 20px; margin-bottom: 8px; }
+      .meter-panel { padding: 8px 10px; }
+      .meter-panel .panel-heading { min-height: 18px; margin-bottom: 4px; }
+      .meter-panel .gauge-wrap { max-width: 270px; }
+      .meter-panel .risk-label { font-size: 15px; }
+      .meter-panel .risk-score { font-size: 20px; }
+      .camera-panel { padding: 8px; }
+      .camera-panel .panel-heading { min-height: 18px; margin-bottom: 4px; }
+      .camera-panel .camera-controls { margin-top: 5px; }
+      .metrics-grid { gap: 8px; }
+      .metric-card { padding: 9px 10px; gap: 4px; }
+      .metric-value { font-size: clamp(17px, 2vw, 22px); }
+      .metric-value.is-waiting { font-size: 12px; }
+      .trend { width: 46px; }
+      .assistant-heading { align-items: flex-start; flex-direction: column; gap: 3px; }
+      .system-panel { min-height: 0; }
+      .assistant-panel { padding: 8px; gap: 7px; }
+      .assistant-messages { min-height: 0; }
+      .assistant-prompt { min-height: 22px; padding: 3px 5px; font-size: 8px; }
+      .assistant-input { height: 29px; }
+      .assistant-form .action-button { min-height: 29px; }
+    }
+
+    @media (min-width: 701px) and (max-width: 849px) {
+      .app-shell { min-height: 100vh; }
+      .dashboard {
+        grid-template-columns: minmax(190px, .85fr) minmax(350px, 1.5fr);
+        grid-template-rows: minmax(340px, auto) minmax(280px, auto) minmax(420px, auto);
+        grid-template-areas:
+          "cards meter"
+          "cards camera"
+          "system system";
+      }
+    }
+
+    @media (max-width: 700px) {
+      .app-shell { padding: 14px; gap: 14px; }
+      .topbar { align-items: flex-start; flex-direction: column; gap: 12px; }
+      .console-logo { height: 68px; max-width: 92vw; margin-right: 0; }
+      .header-right { width: 100%; justify-content: flex-start; }
+      .dashboard {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .meter-panel { order: 1; }
+      .camera-panel { order: 2; min-height: 270px; }
+      .metrics-grid { order: 3; min-height: 390px; }
+      .system-panel { order: 4; min-height: 470px; }
+      .camera-frame { aspect-ratio: 16 / 9; flex: 0 0 auto; min-height: 170px; }
+      .face-icon { width: 86px; }
+      .metric-card { min-height: 84px; }
+    }
+
+    @media (max-width: 420px) {
+      .badge { padding: 0 8px; font-size: 9px; }
+      .metrics-grid { gap: 10px; }
+      .metric-card { padding: 11px; }
+      .metric-title { font-size: 10px; }
+      .metric-value { font-size: 19px; }
+      .trend { width: 56px; }
+      .camera-controls { align-items: flex-start; flex-direction: column; }
+      .risk-alert-banner { align-items: flex-start; flex-wrap: wrap; }
+      .risk-alert-actions { width: 100%; justify-content: space-between; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="/static/css/accident-map.css?v=1">
+</head>
+<body>
+  <section class="nexus-intro" data-nexus-intro data-duration="3500" role="dialog" aria-label="NEXUS startup sequence" aria-modal="true">
+    <div class="nexus-intro__grid" aria-hidden="true"></div>
+    <div class="nexus-intro__circuits" aria-hidden="true"></div>
+    <div class="nexus-intro__content">
+      <div class="nexus-intro__logo-wrap">
+        <div class="nexus-intro__glow" aria-hidden="true"></div>
+        <img class="nexus-intro__logo" data-intro-logo src="/static/assets/nexus-logo.png" alt="NEXUS AI Road Safety">
+        <div class="nexus-intro__scan" aria-hidden="true"></div>
+        <div class="nexus-intro__orange-sweep" aria-hidden="true"></div>
+      </div>
+      <div class="nexus-intro__loader" aria-label="Loading NEXUS"><i></i></div>
+    </div>
+  </section>
+  <script src="/static/js/nexus-intro.js?v=1"></script>
+  <div id="high-risk-overlay" aria-hidden="true"></div>
+  <div class="risk-alert-banner" id="high-risk-banner" role="alert" hidden>
+    <span>HIGH ACCIDENT RISK: TAKE ACTION</span>
+    <div class="risk-alert-actions">
+      <span class="buzzer-status">BUZZER <strong id="buzzer-status">WAITING FOR CLICK</strong></span>
+      <button class="action-button" id="mute-button" type="button" aria-pressed="false">Mute</button>
+    </div>
+  </div>
+  <div class="app-shell">
+    <header class="topbar">
+      <img class="console-logo" src="/static/assets/nexus-road-safety-logo.png" alt="NEXUS AI Road Safety">
+      <div class="header-right" aria-label="System connection status">
+        <span class="badge simulation">AUTO RISK</span>
+        <span class="badge status-warn" id="esp32-badge">ESP32 · WAITING FOR SENSOR</span>
+        <span class="badge status-warn" id="api-badge">API · CHECKING</span>
+        <span class="badge status-good" id="storage-badge">LOCAL STORAGE</span>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
+        <time class="clock" id="live-clock" aria-label="Local time">Loading...</time>
+      </div>
+    </header>
+
+    <main class="dashboard" aria-label="NEXUS road safety dashboard">
+      <section class="panel meter-panel" aria-labelledby="risk-heading">
+        <div class="panel-heading">
+          <h2 id="risk-heading">Road Risk</h2>
+          <span class="tiny-tag" id="risk-source-tag">WAITING FOR SENSOR</span>
+        </div>
+        <div class="gauge-wrap">
+          <svg id="risk-gauge" viewBox="0 0 360 224" role="img" aria-label="Waiting for sensor; risk is not an accident probability">
+            <path class="gauge-track" d="M 46 178 A 134 134 0 0 1 314 178"/>
+            <path class="gauge-zone low" d="M 46 178 A 134 134 0 0 1 105.4 69.8"/>
+            <path class="gauge-zone medium" d="M 105.4 69.8 A 134 134 0 0 1 254.6 69.8"/>
+            <path class="gauge-zone high" d="M 254.6 69.8 A 134 134 0 0 1 314 178"/>
+            <g id="gauge-ticks"></g>
+            <line id="gauge-needle" class="gauge-needle" x1="180" y1="178" x2="82" y2="116" style="stroke:#2563eb"/>
+            <circle class="gauge-hub" cx="180" cy="178" r="10"/>
+            <text class="gauge-number" x="48" y="200">0.0</text>
+            <text class="gauge-number" x="312" y="200">1.0</text>
+          </svg>
+        </div>
+        <div class="risk-summary">
+          <div>
+            <div class="risk-label"><span class="risk-dot" id="risk-dot" style="background:#2563eb"></span><span id="risk-level">BLUE · Baseline</span></div>
+            <p class="risk-caption">Rule-based score · not an accident probability</p>
+          </div>
+          <output class="risk-score" id="risk-score" aria-label="Waiting for sensor" aria-live="polite" hidden></output>
+        </div>
+        <div class="risk-checklist" aria-label="Input checklist">
+          <div class="risk-check" id="esp32-check" data-ready="false">
+            <span class="risk-check-dot" aria-hidden="true"></span><strong>ESP32</strong>
+            <span class="risk-check-status" id="esp32-input-status">Waiting for sensor</span>
+          </div>
+          <div class="risk-check" id="camera-check" data-ready="false">
+            <span class="risk-check-dot" aria-hidden="true"></span><strong>Camera</strong>
+            <span class="risk-check-status" id="camera-input-status">Camera is off</span>
+          </div>
+        </div>
+        <p class="risk-action" id="risk-action">Connect the ESP32 or start Webcam to update risk.</p>
+      </section>
+
+      <section class="panel camera-panel" aria-labelledby="camera-heading">
+        <div class="panel-heading">
+          <h2 id="camera-heading">Driver Camera</h2>
+          <span class="tiny-tag" id="camera-tag">CAMERA OFF</span>
+        </div>
+        <div class="camera-frame" id="camera-frame">
+          <img class="live-preview" id="camera-preview" alt="Privacy-filtered local camera preview">
+          <div class="camera-placeholder" id="camera-placeholder">
+            <svg class="face-icon" viewBox="0 0 120 140" aria-hidden="true">
+              <path d="M60 11c-24 0-40 19-40 46v20c0 25 17 45 40 45s40-20 40-45V57c0-27-16-46-40-46Z" fill="none" stroke="var(--muted)" stroke-width="2.4"/>
+              <path d="M34 59c5-5 11-7 17-7m18 0c7 0 13 2 17 7M46 69v1m28-1v1m-21 27c5 4 12 4 17 0" fill="none" stroke="var(--muted)" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M9 49V32c0-13 10-23 23-23h10m69 40V32c0-13-10-23-23-23H78M9 91v17c0 13 10 23 23 23h10m69-40v17c0 13-10 23-23 23H78" fill="none" stroke="var(--accent)" stroke-width="2" opacity=".8"/>
+            </svg>
+            <strong class="camera-title" id="camera-title">Camera is off</strong>
+            <span class="camera-message" id="camera-message">Start Webcam to analyze driver eye state. Frames stay on this computer and are not saved.</span>
+          </div>
+        </div>
+        <div class="camera-controls">
+          <button class="action-button primary" id="camera-button" type="button">Start Webcam</button>
+        </div>
+      </section>
+
+      <section class="metrics-grid" aria-label="Sensor and driver status cards">
+        <article class="metric-card" aria-labelledby="distance-heading">
+          <div class="metric-top">
+            <div class="metric-title" id="distance-heading">Object ahead</div>
+            <svg class="trend" viewBox="0 0 72 28" aria-label="Distance trend">
+              <path id="distance-trend" d="M2 21 L15 18 L28 20 L42 12 L55 15 L70 8"/>
+              <circle id="distance-trend-dot" cx="70" cy="8" r="2.5"/>
+            </svg>
+          </div>
+          <div class="metric-value is-waiting"><span id="distance-value">Waiting for sensor</span><span class="metric-unit" id="distance-unit" hidden>cm</span></div>
+          <div class="metric-note" id="distance-note">Check the JSN-SR04T connection.</div>
+        </article>
+
+        <article class="metric-card" aria-labelledby="light-heading">
+          <div class="metric-top">
+            <div class="metric-title" id="light-heading">Light level</div>
+            <span class="tiny-tag">LDR</span>
+          </div>
+          <div class="metric-value is-waiting"><span id="light-value">Waiting for sensor</span><span class="metric-unit" id="light-unit" hidden>counts</span></div>
+          <div class="level-track" role="meter" aria-label="Raw light sensor level" aria-valuemin="0" aria-valuemax="4095" aria-valuenow="0" aria-valuetext="Waiting for sensor">
+            <div class="level-fill" id="light-level"></div>
+          </div>
+          <div class="metric-note" id="light-note">Check the LDR connection.</div>
+        </article>
+
+        <article class="metric-card" aria-labelledby="driver-heading">
+          <div class="metric-top">
+            <div class="metric-title" id="driver-heading">Driver is</div>
+          </div>
+          <div class="metric-value driver-status is-waiting" id="driver-state" data-state="CAMERA IS OFF">Camera is off</div>
+          <div class="metric-note" id="driver-note">Start Webcam to check driver state and eye openness.</div>
+        </article>
+
+        <article class="metric-card" aria-labelledby="store-heading">
+          <div class="metric-top">
+            <div class="metric-title" id="store-heading">Saved events</div>
+            <span class="tiny-tag">METADATA ONLY</span>
+          </div>
+          <div class="metric-value" id="event-total" aria-live="polite">0</div>
+          <div class="metric-note">Automatic status changes; no images are saved.</div>
+        </article>
+      </section>
+
+      <aside class="panel accident-system-panel" aria-label="Live accident risk map">
+        <div class="map-title-row">
+          <h2 style="margin:0;font-size:14px">Live Accident Risk Map</h2>
+          <div class="map-actions">
+            <button class="map-action" id="recenter-map" type="button">Recenter</button>
+            <button class="map-action" id="fullscreen-map" type="button">Fullscreen</button>
+          </div>
+        </div>
+        <div class="accident-status-grid">
+          <div class="accident-status-card"><span>Current risk level</span><strong id="current-risk">LOW</strong></div>
+          <div class="accident-status-card"><span>Nearest accident spot</span><strong id="nearest-spot">Loading…</strong></div>
+          <div class="accident-status-card"><span>Distance to danger zone</span><strong id="nearest-distance">—</strong></div>
+          <div class="accident-status-card"><span>GPS tracking status</span><strong id="gps-status" class="gps-status off"><i></i><b id="gps-status-text">Not started</b></strong></div>
+        </div>
+        <div class="accident-alert-banner" id="accident-alert-banner" hidden>
+          <strong id="alert-title">⚠ HIGH-RISK ACCIDENT ZONE</strong>
+          <div id="alert-detail"></div>
+          <div class="accident-alert-actions">
+            <button id="enable-sound" type="button">Enable sound</button>
+            <button id="mute-alarm" type="button">Mute alarm</button>
+            <button id="acknowledge-alert" type="button">Acknowledge</button>
+          </div>
+        </div>
+        <div id="accident-map" aria-label="Interactive accident-prone locations map"></div>
+        <div class="map-controls-row">
+          <button class="map-action" id="start-gps" type="button">Start GPS</button>
+          <button class="map-action" id="stop-gps" type="button">Stop tracking</button>
+          <form class="map-search" id="map-search-form">
+            <input id="map-search" type="search" aria-label="Location search" placeholder="Search place">
+            <button class="map-action" type="submit">Search</button>
+          </form>
+        </div>
+        <div class="map-controls-row">
+          <label>Lat <input id="manual-lat" type="number" step="0.000001" value="15.5058714"></label>
+          <label>Lon <input id="manual-lon" type="number" step="0.000001" value="80.0499454"></label>
+          <button class="map-action" id="apply-manual" type="button">Apply</button>
+        </div>
+        <div class="map-controls-row">
+          <button class="map-action" id="sim-start" type="button">Start simulation</button>
+          <button class="map-action" id="sim-pause" type="button">Pause</button>
+          <button class="map-action" id="sim-reset" type="button">Reset</button>
+          <button class="map-action" id="sim-stop" type="button">Stop</button>
+          <label>Speed <input id="sim-speed" type="number" min="0.0001" max="0.01" step="0.0001" value="0.0005"></label>
+        </div>
+        <div class="map-controls-row">
+          <button class="map-action" type="button" data-demo-risk="LOW">Low scenario</button>
+          <button class="map-action" type="button" data-demo-risk="MEDIUM">Medium scenario</button>
+          <button class="map-action" type="button" data-demo-risk="HIGH">High scenario</button>
+          <button class="map-action" type="button" data-demo-risk="CRITICAL">Critical scenario</button>
+        </div>
+        <div class="map-legend">
+          <span><i style="background:#dc2626"></i>Accident spot (red)</span>
+          <span><i style="background:#dc2626"></i>High/Critical zone</span>
+          <span><i style="background:#eab308"></i>Medium zone</span>
+          <span><i style="background:#16a34a"></i>Low zone</span>
+        </div>
+        <small style="color:var(--muted)">Demo accident locations are clearly labelled and are not verified real-world data. Online tiles require internet; NEXUS distance and risk logic remain local.</small>
+      </aside>
+    </main>
+  </div>
+
+  <button class="nexus-chat-fab" id="nexus-chat-fab" type="button" aria-label="NEXUS AI Assistant" title="NEXUS AI Assistant">AI</button>
+  <section class="nexus-chat-window" id="nexus-chat-window" aria-label="NEXUS AI Assistant" hidden>
+    <div class="nexus-chat-header">
+      <strong>NEXUS AI Assistant</strong>
+      <div class="nexus-chat-header-actions">
+        <button id="chat-minimize" type="button" aria-label="Minimize assistant">_</button>
+        <button id="chat-close" type="button" aria-label="Close assistant">×</button>
+      </div>
+    </div>
+    <section class="assistant-panel" id="assistant-panel" aria-label="NEXUS assistant">
+      <div class="assistant-heading">
+        <h3>NEXUS AI Assistant</h3>
+        <span class="assistant-state" id="assistant-state">LOCAL RULES · API CHECKING</span>
+      </div>
+      <div class="assistant-messages" id="assistant-messages" role="log" aria-live="polite" aria-relevant="additions text">
+        <div class="assistant-message">Ask about live risk, sensors, or camera status. Missing or stale readings are clearly marked; camera processing starts only when you request it.</div>
+      </div>
+      <div class="assistant-prompts" aria-label="Suggested questions">
+        <button class="assistant-prompt" type="button" data-assistant-question="Explain the current risk">Current risk</button>
+        <button class="assistant-prompt" type="button" data-assistant-question="What can the camera detect?">Camera status</button>
+        <button class="assistant-prompt" type="button" data-assistant-question="Which inputs are missing?">Missing inputs</button>
+      </div>
+      <form class="assistant-form" id="assistant-form">
+        <input class="assistant-input" id="assistant-input" name="question" type="text" autocomplete="off" placeholder="Ask about risk or system status" aria-label="Ask NEXUS Assistant">
+        <button class="action-button primary secondary" type="submit">Ask</button>
+      </form>
+    </section>
+  </section>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "nexus.dashboard.events.v1";
+      const THEME_STORAGE_KEY = "nexus.dashboard.theme.v1";
+      const riskColors = { BASELINE: "#2563eb", LOW: "var(--green)", MEDIUM: "var(--amber)", HIGH: "var(--red)", UNKNOWN: "var(--subtle)" };
+      const gaugePositions = { BASELINE: 0.18, LOW: 0.18, MEDIUM: 0.52, HIGH: 0.86 };
+      const API_PREFIX = "/api/laptop/";
+      let contextData = null;
+      let analysis = { category: "UNKNOWN", score: null, reasons: [], missing: [] };
+      let store = { total: 0, events: [] };
+      let storageAvailable = true;
+      let cameraStartedHere = false;
+      let cameraFrameTimer = null;
+      let cameraFrameUrl = null;
+      let lastSensorTimestamp = null;
+      let distanceHistory = [];
+      let lastRiskSignature = null;
+      let highRiskActive = false;
+      let highRiskAlertVisible = false;
+      let muted = false;
+      let audioContext = null;
+      let audioReady = false;
+      let buzzerTimer = null;
+      const activeBuzzerNodes = new Set();
+
+      const byId = (id) => document.getElementById(id);
+
+      function setStorageStatus(available) {
+        const badge = byId("storage-badge");
+        badge.classList.toggle("status-good", available);
+        badge.classList.toggle("status-warn", !available);
+        badge.textContent = available ? "LOCAL STORAGE" : "STORAGE UNAVAILABLE";
+      }
+
+      function setTheme(theme, persist = true) {
+        const dark = theme === "dark";
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        const button = byId("theme-toggle");
+        button.textContent = dark ? "Light" : "Dark";
+        button.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+        button.setAttribute("aria-pressed", String(dark));
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#050B14" : "#F4F6F9");
+        if (persist) {
+          try {
+            window.localStorage.setItem(THEME_STORAGE_KEY, dark ? "dark" : "light");
+          } catch (error) {
+            console.warn("NEXUS theme preference could not be saved:", error);
+          }
+        }
+      }
+
+      function loadTheme() {
+        let theme = "light";
+        try {
+          theme = window.localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
+        } catch (error) {
+          console.warn("NEXUS theme preference could not be loaded:", error);
+        }
+        setTheme(theme, false);
+      }
+
+      function loadStore() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Number.isInteger(parsed.total) || parsed.total < 0 || !Array.isArray(parsed.events)) {
+            throw new Error("Stored event data has an invalid shape.");
+          }
+          store = {
+            total: parsed.total,
+            events: parsed.events.filter((event) =>
+              event && typeof event.time === "string" &&
+              typeof event.message === "string" &&
+              typeof event.source === "string"
+            ).slice(-80)
+          };
+        } catch (error) {
+          storageAvailable = false;
+          setStorageStatus(false);
+          console.warn("NEXUS event store could not be loaded:", error);
+        }
+      }
+
+      function persistStore() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+          storageAvailable = true;
+          setStorageStatus(true);
+        } catch (error) {
+          storageAvailable = false;
+          setStorageStatus(false);
+          console.warn("NEXUS event store could not be saved:", error);
+        }
+      }
+
+      function formatTime(date) {
+        return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+      }
+
+      function addAssistantMessage(text, sender = "assistant") {
+        const messages = byId("assistant-messages");
+        const message = document.createElement("div");
+        message.className = `assistant-message${sender === "user" ? " user" : ""}`;
+        message.textContent = text;
+        messages.append(message);
+        while (messages.children.length > 40) messages.firstElementChild.remove();
+        messages.scrollTop = messages.scrollHeight;
+      }
+
+      function answerAssistant(question) {
+        const text = question.toLowerCase();
+        if (/camera|face|eye|driver|drows|blink/.test(text)) {
+          const driver = contextData && contextData.drowsiness || {};
+          const live = contextData && contextData.camera && contextData.camera.status === "LIVE_CAMERA"
+            && !contextData.drowsiness_simulated;
+          if (!live) return "Camera is off. Start Webcam to use the local driver monitor. Frames stay on this computer and are not saved. Vehicle and incident detection are not configured.";
+          const eyeOpenness = Number.isFinite(driver.ear) ? driver.ear.toFixed(2) : "Waiting for sensor";
+          const driverStatus = driver.status && driver.status !== "UNKNOWN" ? driver.status : "Waiting for sensor";
+          const eyeStatus = driver.eye_status && driver.eye_status !== "UNKNOWN" ? driver.eye_status : "Waiting for sensor";
+          return `Local driver monitor: ${driverStatus}; face ${driver.face_detected ? "detected" : "not detected"}; eye state ${eyeStatus}; eye openness ${eyeOpenness}. Camera analysis covers driver drowsiness only; vehicle/incident vision is not configured.`;
+        }
+        if (/sensor|input|real|source|esp32|api/.test(text)) {
+          const sensor = contextData && contextData.sensor || {};
+          const validity = sensor.sensor_validity || {};
+          const distance = validity.ultrasonic === true && Number.isFinite(sensor.ultrasonic_cm)
+            ? `${sensor.ultrasonic_cm} cm` : "Waiting for sensor";
+          const light = validity.ldr === true && Number.isFinite(sensor.ldr_raw)
+            ? `${sensor.ldr_raw} raw ADC counts` : "Waiting for sensor";
+          return `ESP32 source: ${sensor.source || "Waiting for sensor"}; object ahead: ${distance}; light level: ${light}. Sensor values are used only when their validity flags and timestamps are fresh.`;
+        }
+        if (/risk|level|score|summary|predict/.test(text)) {
+          if (!contextData) return "Risk is waiting for sensor data because the local API context is unavailable. Connect the ESP32 or start Webcam. No value is inferred from missing or stale data.";
+          const reasons = analysis.reasons.length ? analysis.reasons.join(" ") : "No fresh validated risk evidence is available.";
+          const missing = analysis.missing.length ? ` Coverage limits: ${analysis.missing.join("; ")}.` : "";
+          const category = analysis.category === "UNKNOWN" ? "Waiting for sensor" : analysis.category;
+          return `Automatic rule category: ${category}${Number.isFinite(analysis.score) ? ` (${analysis.score.toFixed(2)})` : ""}. ${reasons}${missing} This is not an accident probability.`;
+        }
+        if (/missing|available|complete|all|possibilit/.test(text)) {
+          const missing = analysis.missing.length ? analysis.missing.join("; ") : "No configured input is currently reported missing.";
+          return `Current coverage: ${missing}. The camera module checks driver drowsiness only. No configured model detects vehicles or crash events, and traffic/weather are not part of this risk estimate.`;
+        }
+        if (/help|what can|support/.test(text)) return "Ask about current risk, sensors, camera/driver status, or missing inputs. I use local rules and the live NEXUS API context; no external AI service is connected.";
+        return "I can explain the current rule-based risk category, sensor readings, camera driver status, or missing inputs. Missing or stale readings are shown as waiting for sensor data.";
+      }
+
+      function submitAssistantQuestion(question) {
+        const normalized = question.trim();
+        if (!normalized) return;
+        addAssistantMessage(normalized, "user");
+        addAssistantMessage(answerAssistant(normalized));
+      }
+
+      function logEvent(message, source) {
+        store.total += 1;
+        store.events.push({ time: formatTime(new Date()), message, source });
+        store.events = store.events.slice(-80);
+        persistStore();
+        byId("event-total").textContent = String(store.total);
+      }
+
+      function isRecent(timestamp, maxAgeMs = 10000) {
+        const time = Date.parse(timestamp || "");
+        const age = Date.now() - time;
+        return Number.isFinite(time) && age >= -1000 && age <= maxAgeMs;
+      }
+
+      async function apiRequest(path, options) {
+        const response = await fetch(`${API_PREFIX}${path}`, {
+          cache: "no-store",
+          ...options
+        });
+        let payload;
+        try {
+          payload = await response.json();
+        } catch (error) {
+          throw new Error(`Local API returned invalid JSON (${response.status}).`);
+        }
+        if (!response.ok) {
+          throw new Error(payload.detail || payload.message || `Local API returned ${response.status}.`);
+        }
+        return payload;
+      }
+
+      function setBadge(id, text, connected) {
+        const badge = byId(id);
+        badge.textContent = text;
+        badge.classList.toggle("status-good", connected);
+        badge.classList.toggle("status-warn", !connected);
+      }
+
+      function getSensorValidity(sensor) {
+        const validity = sensor && sensor.sensor_validity || {};
+        const liveSource = sensor && sensor.source === "ESP32_SENSOR" && isRecent(sensor.timestamp);
+        const ultrasonic = liveSource && validity.ultrasonic === true
+          && Number.isFinite(sensor.ultrasonic_cm) && sensor.ultrasonic_cm >= 2 && sensor.ultrasonic_cm <= 400;
+        const light = liveSource && validity.ldr === true
+          && Number.isInteger(sensor.ldr_raw) && sensor.ldr_raw >= 0 && sensor.ldr_raw <= 4095;
+        const accel = liveSource && validity.mpu6050_accel === true
+          && [sensor.accel_x, sensor.accel_y, sensor.accel_z].every(Number.isFinite);
+        const gyro = liveSource && validity.mpu6050_gyro === true
+          && [sensor.gyro_x, sensor.gyro_y, sensor.gyro_z].every(Number.isFinite);
+        return { liveSource, ultrasonic, light, accel, gyro, any: ultrasonic || light || accel || gyro };
+      }
+
+      function analyzeContext(data) {
+        const sensor = data.sensor || {};
+        const validity = getSensorValidity(sensor);
+        const recorded = data.recorded_risk || {};
+        const recordedCategory = String(recorded.category || "").toUpperCase();
+        const riskFresh = validity.any && isRecent(recorded.timestamp);
+        const score = riskFresh && Number.isFinite(recorded.score) && recorded.score >= 0 && recorded.score <= 1
+          ? recorded.score : null;
+        let category = "UNKNOWN";
+        const reasons = [];
+        const missing = [];
+
+        if (riskFresh) {
+          if (score !== null) {
+            category = score >= 0.70 ? "HIGH" : score >= 0.35 ? "MEDIUM" : "LOW";
+          } else if (["LOW", "MEDIUM", "HIGH", "CRITICAL"].includes(recordedCategory)) {
+            category = recordedCategory === "CRITICAL" ? "HIGH" : recordedCategory;
+          }
+          if (Array.isArray(recorded.reasons)) reasons.push(...recorded.reasons.filter((reason) => typeof reason === "string"));
+        } else {
+          missing.push("no fresh validated ESP32 risk record");
+        }
+
+        const camera = data.camera || {};
+        const driver = data.drowsiness || {};
+        // Camera streaming and drowsiness processing can update on slightly
+        // different schedules. LIVE_CAMERA plus a frame is enough to show the
+        // local preview; drowsiness timestamp freshness is handled separately.
+        const cameraLive = camera.status === "LIVE_CAMERA"
+          && camera.frame_available === true
+          && !data.drowsiness_simulated;
+        const driverState = cameraLive ? String(driver.status || "UNKNOWN").toUpperCase() : "UNKNOWN";
+        if (cameraLive) {
+          if (driverState === "DROWSY") {
+            category = "HIGH";
+            reasons.push("Live local camera analysis reports DROWSY.");
+          } else if (["WARNING", "POSSIBLE_DROWSINESS"].includes(driverState) && category !== "HIGH") {
+            category = "MEDIUM";
+            reasons.push(`Live local camera analysis reports ${driverState}.`);
+          }
+        } else {
+          missing.push("camera driver analysis is not live");
+        }
+
+        const modules = data.modules || {};
+        if (modules.M2 && modules.M2.status !== "MODEL_CONFIGURED") {
+          missing.push("vehicle/incident vision model is not configured");
+        }
+        if (data.weather && data.weather.status !== "CONNECTED") missing.push("weather is not measured");
+        if (data.traffic && data.traffic.status !== "CONNECTED") missing.push("traffic is not measured");
+
+        return {
+          category,
+          score,
+          reasons: reasons.length ? reasons : ["No current risk threshold is reported by the available modules."],
+          missing,
+          sensor,
+          validity,
+          cameraLive,
+          driver,
+          driverState,
+          riskFresh
+        };
+      }
+
+      function updateRiskChecklist(next) {
+        const validity = next.validity || {};
+        const sensorReady = validity.liveSource === true && validity.any === true;
+        const cameraStatus = next.cameraLive
+          ? "Connected"
+          : contextData && contextData.camera && contextData.camera.status === "LIVE_CAMERA"
+            ? "Waiting for sensor"
+            : "Camera is off";
+
+        byId("esp32-check").dataset.ready = String(sensorReady);
+        byId("esp32-input-status").textContent = sensorReady ? "Connected" : "Waiting for sensor";
+        byId("camera-check").dataset.ready = String(next.cameraLive === true);
+        byId("camera-input-status").textContent = cameraStatus;
+
+        let action = "Risk updates from fresh validated inputs.";
+        if (next.category === "UNKNOWN") {
+          action = sensorReady
+            ? "Waiting for a fresh ESP32 risk record."
+            : "Connect the ESP32 or start Webcam to update risk.";
+        } else if (!next.cameraLive) {
+          action = "Start Webcam to include driver monitoring.";
+        }
+        byId("risk-action").textContent = action;
+      }
+
+      function updateRiskMeter(next) {
+        const category = next.category;
+        const position = gaugePositions[category];
+        const needle = byId("gauge-needle");
+        if (position === undefined) {
+          const center = pointOnGauge(0.5, 116);
+          needle.setAttribute("x2", center.x.toFixed(2));
+          needle.setAttribute("y2", center.y.toFixed(2));
+          needle.style.opacity = "0.28";
+        } else {
+          const point = pointOnGauge(position, 116);
+          needle.setAttribute("x2", point.x.toFixed(2));
+          needle.setAttribute("y2", point.y.toFixed(2));
+          needle.style.opacity = "1";
+        }
+        needle.style.stroke = riskColors[category] || "var(--text)";
+
+        byId("risk-level").textContent = category === "BASELINE" ? "BLUE · Baseline" : category === "UNKNOWN" ? "Waiting for sensor" : category;
+        byId("risk-level").style.color = riskColors[category];
+        byId("risk-dot").style.backgroundColor = riskColors[category];
+        const scoreOutput = byId("risk-score");
+        scoreOutput.hidden = category === "UNKNOWN" && next.score === null;
+        scoreOutput.textContent = next.score === null ? "Category only" : next.score.toFixed(2);
+        scoreOutput.setAttribute("aria-label", next.score === null
+          ? "Risk category only; no numeric score is available"
+          : `Rule-based score ${next.score.toFixed(2)}, not an accident probability`);
+        byId("risk-gauge").setAttribute(
+          "aria-label",
+          `${category === "UNKNOWN" ? "Waiting for sensor" : `Automatic risk category ${category}`}${next.score === null ? "" : `, normalized score ${next.score.toFixed(2)}`}; not an accident probability`
+        );
+        byId("risk-source-tag").textContent = next.score !== null
+          ? "LIVE SCORE" : next.riskFresh ? "LIVE CATEGORY" : "WAITING FOR SENSOR";
+        updateRiskChecklist(next);
+      }
+
+      function updateDistanceTrend(value, timestamp) {
+        if (!Number.isFinite(value)) return;
+        if (timestamp !== lastSensorTimestamp) {
+          distanceHistory.push(value);
+          distanceHistory = distanceHistory.slice(-8);
+          lastSensorTimestamp = timestamp;
+        }
+        const count = distanceHistory.length;
+        const path = distanceHistory.map((sample, index) => {
+          const x = count === 1 ? 36 : 2 + (index * 68) / (count - 1);
+          const y = 24 - ((sample - 2) / 398) * 18;
+          return `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
+        }).join(" ");
+        byId("distance-trend").setAttribute("d", path);
+        const last = distanceHistory[distanceHistory.length - 1];
+        byId("distance-trend-dot").setAttribute("cx", count === 1 ? "36" : "70");
+        byId("distance-trend-dot").setAttribute("cy", (24 - ((last - 2) / 398) * 18).toFixed(1));
+      }
+
+      function updateCards(next) {
+        const sensor = next.sensor || {};
+        const validity = next.validity || {};
+        const driver = next.driver || {};
+        const distanceValid = validity.ultrasonic === true;
+        const distanceValue = byId("distance-value");
+        distanceValue.textContent = distanceValid ? Number(sensor.ultrasonic_cm).toFixed(1) : "Waiting for sensor";
+        distanceValue.parentElement.classList.toggle("is-waiting", !distanceValid);
+        byId("distance-unit").hidden = !distanceValid;
+        byId("distance-note").textContent = distanceValid
+          ? "Validated ultrasonic reading from the ESP32."
+          : "Check the JSN-SR04T connection.";
+        if (validity.ultrasonic) updateDistanceTrend(Number(sensor.ultrasonic_cm), sensor.timestamp);
+
+        const lightValid = validity.light === true;
+        const lightValue = byId("light-value");
+        lightValue.textContent = lightValid ? String(sensor.ldr_raw) : "Waiting for sensor";
+        lightValue.parentElement.classList.toggle("is-waiting", !lightValid);
+        byId("light-unit").hidden = !lightValid;
+        byId("light-note").textContent = lightValid
+          ? "Raw ADC count; not calibrated lux."
+          : "Check the LDR connection.";
+        byId("light-level").style.width = lightValid ? `${(sensor.ldr_raw / 4095) * 100}%` : "0";
+        byId("light-level").parentElement.setAttribute("aria-valuenow", lightValid ? String(sensor.ldr_raw) : "0");
+        byId("light-level").parentElement.setAttribute("aria-valuetext", lightValid
+          ? `${sensor.ldr_raw} raw ADC counts`
+          : "Waiting for sensor");
+
+        let driverLabel = "Camera is off";
+        if (next.cameraLive) {
+          if (next.driverState === "NORMAL") driverLabel = "Attentive";
+          else if (next.driverState === "DROWSY") driverLabel = "Drowsy";
+          else if (["WARNING", "POSSIBLE_DROWSINESS"].includes(next.driverState)) driverLabel = "Warning";
+          else if (next.driverState === "FACE_NOT_DETECTED" || !driver.face_detected) driverLabel = "No face detected";
+          else driverLabel = "Waiting for sensor";
+        }
+        const driverValue = byId("driver-state");
+        driverValue.textContent = driverLabel;
+        driverValue.dataset.state = driverLabel.toUpperCase();
+        driverValue.classList.toggle("is-waiting", driverLabel === "Camera is off" || driverLabel === "Waiting for sensor");
+        if (!next.cameraLive) {
+          byId("driver-note").textContent = "Start Webcam to check driver state and eye openness.";
+        } else if (driverLabel === "No face detected") {
+          byId("driver-note").textContent = "Adjust the camera so the driver face is visible.";
+        } else {
+          const eyeOpenness = Number.isFinite(driver.ear) ? Number(driver.ear).toFixed(2) : "Waiting for sensor";
+          const blinkCount = Number.isInteger(driver.blink_count) ? String(driver.blink_count) : "Waiting for sensor";
+          byId("driver-note").textContent = `Eye openness: ${eyeOpenness} · Blink count: ${blinkCount}`;
+        }
+        byId("camera-tag").textContent = next.cameraLive ? "LOCAL ANALYSIS ACTIVE" : "CAMERA OFF";
+        byId("camera-title").textContent = next.cameraLive ? "Local driver analysis active" : "Camera is off";
+        byId("camera-message").textContent = next.cameraLive
+          ? "Driver eye analysis runs locally. The privacy-filtered preview is not saved."
+          : "Start Webcam to analyze driver eye state. Frames stay on this computer and are not saved.";
+        byId("camera-frame").classList.toggle("is-live", next.cameraLive);
+        byId("camera-button").textContent = next.cameraLive ? "Stop Webcam" : "Start Webcam";
+      }
+
+      function updateDashboard(data) {
+        contextData = data;
+        analysis = analyzeContext(data);
+        const sensorLive = analysis.validity.liveSource && analysis.validity.any;
+        setBadge("api-badge", "API · CONNECTED", true);
+        setBadge("esp32-badge", sensorLive ? "ESP32 · CONNECTED" : "ESP32 · WAITING FOR SENSOR", sensorLive);
+        byId("assistant-state").textContent = "LOCAL RULES · LIVE CONTEXT";
+        updateCards(analysis);
+        updateRiskMeter(analysis);
+        updateAlarm(analysis);
+        if (analysis.cameraLive && cameraFrameTimer === null) void refreshCameraFrame();
+        if (!analysis.cameraLive) clearCameraFrame();
+
+        const signature = `${analysis.category}:${analysis.driverState}`;
+        if (lastRiskSignature !== null && signature !== lastRiskSignature && analysis.category !== "UNKNOWN") {
+          logEvent(`Automatic risk changed to ${analysis.category}; driver state ${analysis.driverState}.`, "LOCAL_API");
+        }
+        lastRiskSignature = signature;
+      }
+
+      function setUnavailable() {
+        contextData = null;
+        analysis = {
+          // Initial indicator before sensor data arrives.
+          category: "BASELINE",
+          score: null,
+          reasons: ["Local API context is unavailable; baseline indicator only."],
+          missing: ["API unavailable"],
+          sensor: {},
+          validity: { liveSource: false, any: false, ultrasonic: false, light: false },
+          cameraLive: false,
+          driver: {},
+          driverState: "UNKNOWN",
+          riskFresh: false
+        };
+        setBadge("api-badge", "API · UNAVAILABLE", false);
+        setBadge("esp32-badge", "ESP32 · WAITING FOR SENSOR", false);
+        byId("assistant-state").textContent = "LOCAL RULES · API OFFLINE";
+        byId("camera-tag").textContent = "CAMERA OFF";
+        byId("camera-frame").classList.remove("is-live");
+        byId("camera-title").textContent = "Camera is off";
+        byId("camera-button").textContent = "Start Webcam";
+        clearCameraFrame();
+        byId("camera-message").textContent = "Camera is off. Start the local dashboard and select Start Webcam. Frames are not saved.";
+        updateCards(analysis);
+        updateRiskMeter(analysis);
+        byId("risk-level").textContent = "BLUE · Baseline";
+        byId("risk-level").style.color = riskColors.BASELINE;
+        byId("risk-dot").style.backgroundColor = riskColors.BASELINE;
+        updateAlarm(analysis);
+      }
+
+      async function pollBackend() {
+        if (!["http:", "https:"].includes(window.location.protocol)) {
+          setUnavailable();
+          byId("camera-message").textContent = "Open http://127.0.0.1:5000/nexus-dashboard to connect the local analysis API.";
+          window.setTimeout(pollBackend, 5000);
+          return;
+        }
+        try {
+          const data = await apiRequest("safety/context");
+          updateDashboard(data);
+        } catch (error) {
+          setUnavailable();
+          console.warn("NEXUS local safety context unavailable:", error);
+        } finally {
+          window.setTimeout(pollBackend, document.hidden ? 10000 : 2000);
+        }
+      }
+
+      function pointOnGauge(value, radius) {
+        const angle = Math.PI * (1 - value);
+        return {
+          x: 180 + Math.cos(angle) * radius,
+          y: 178 - Math.sin(angle) * radius
+        };
+      }
+
+      function drawTicks() {
+        const group = byId("gauge-ticks");
+        for (let index = 0; index <= 20; index += 1) {
+          const value = index / 20;
+          const outer = pointOnGauge(value, 120);
+          const inner = pointOnGauge(value, index % 4 === 0 ? 105 : 111);
+          const tick = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          tick.setAttribute("x1", inner.x.toFixed(2));
+          tick.setAttribute("y1", inner.y.toFixed(2));
+          tick.setAttribute("x2", outer.x.toFixed(2));
+          tick.setAttribute("y2", outer.y.toFixed(2));
+          tick.setAttribute("class", index % 4 === 0 ? "gauge-tick major" : "gauge-tick");
+          group.append(tick);
+
+          if (index % 4 === 0 && index !== 0 && index !== 20) {
+            const labelPoint = pointOnGauge(value, 88);
+            const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            label.setAttribute("x", labelPoint.x.toFixed(2));
+            label.setAttribute("y", labelPoint.y.toFixed(2));
+            label.setAttribute("class", "gauge-number");
+            label.textContent = value.toFixed(1);
+            group.append(label);
+          }
+        }
+      }
+
+      function updateClock() {
+        const now = new Date();
+        byId("live-clock").dateTime = now.toISOString();
+        byId("live-clock").textContent = formatTime(now);
+      }
+
+      function updateBuzzerStatus(text) {
+        byId("buzzer-status").textContent = text;
+      }
+
+      function stopBuzzer() {
+        if (buzzerTimer !== null) {
+          window.clearTimeout(buzzerTimer);
+          buzzerTimer = null;
+        }
+        const now = audioContext ? audioContext.currentTime : 0;
+        for (const nodes of activeBuzzerNodes) {
+          try {
+            nodes.gain.gain.cancelScheduledValues(now);
+            nodes.gain.gain.setValueAtTime(0, now);
+            nodes.oscillator.stop(now);
+          } catch (error) {
+            console.debug("Buzzer oscillator already stopped.", error);
+          }
+        }
+      }
+
+      function scheduleBuzzerPulse() {
+        buzzerTimer = null;
+        if (!highRiskActive || muted || !audioReady || !audioContext) return;
+        const now = audioContext.currentTime;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        const nodes = { oscillator, gain };
+        oscillator.type = "square";
+        oscillator.frequency.setValueAtTime(880, now);
+        oscillator.frequency.setValueAtTime(620, now + 0.2);
+        oscillator.frequency.setValueAtTime(880, now + 0.4);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.setValueAtTime(0.1, now + 0.56);
+        gain.gain.setValueAtTime(0, now + 0.62);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        activeBuzzerNodes.add(nodes);
+        oscillator.onended = () => {
+          activeBuzzerNodes.delete(nodes);
+          oscillator.disconnect();
+          gain.disconnect();
+        };
+        oscillator.start(now);
+        oscillator.stop(now + 0.63);
+        buzzerTimer = window.setTimeout(scheduleBuzzerPulse, 800);
+      }
+
+      function updateBuzzer() {
+        if (!highRiskActive) {
+          stopBuzzer();
+          if (highRiskAlertVisible) updateBuzzerStatus("PAUSED");
+          return;
+        }
+        if (muted) {
+          stopBuzzer();
+          updateBuzzerStatus("MUTED");
+          return;
+        }
+        if (!audioReady || !audioContext || audioContext.state !== "running") {
+          updateBuzzerStatus("WAITING FOR CLICK");
+          return;
+        }
+        updateBuzzerStatus("ACTIVE");
+        if (buzzerTimer === null && activeBuzzerNodes.size === 0) scheduleBuzzerPulse();
+      }
+
+      async function primeAudio() {
+        if (audioReady || !highRiskActive && audioContext) return;
+        const AudioContextType = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextType) {
+          updateBuzzerStatus("UNAVAILABLE");
+          return;
+        }
+        try {
+          if (!audioContext) audioContext = new AudioContextType();
+          if (audioContext.state === "suspended") await audioContext.resume();
+          audioReady = audioContext.state === "running";
+          if (audioReady) {
+            document.removeEventListener("click", primeAudio);
+            document.removeEventListener("keydown", primeAudio);
+            audioContext.addEventListener("statechange", updateBuzzer);
+          }
+          updateBuzzer();
+        } catch (error) {
+          updateBuzzerStatus("WAITING FOR CLICK");
+          console.warn("Browser audio could not be activated:", error);
+        }
+      }
+
+      function updateAlarm(next) {
+        const active = (next.score !== null && next.score >= 0.70) || next.category === "HIGH";
+        const wasActive = highRiskActive;
+        highRiskActive = active;
+        highRiskAlertVisible = active;
+        if (active && !wasActive) {
+          muted = false;
+          byId("mute-button").textContent = "Mute";
+          byId("mute-button").setAttribute("aria-pressed", "false");
+        }
+        if (!active) {
+          muted = false;
+          byId("mute-button").textContent = "Mute";
+          byId("mute-button").setAttribute("aria-pressed", "false");
+          stopBuzzer();
+          updateBuzzerStatus("INACTIVE");
+        }
+        document.body.classList.toggle("risk-high", active);
+        byId("high-risk-banner").hidden = !active;
+        updateBuzzer();
+      }
+
+      async function refreshCameraFrame() {
+        cameraFrameTimer = null;
+        if (!analysis.cameraLive) return;
+        try {
+          const response = await fetch(`${API_PREFIX}camera/frame?t=${Date.now()}`, { cache: "no-store" });
+          if (response.status !== 404) {
+            if (!response.ok) throw new Error(`Camera preview returned ${response.status}.`);
+            const blob = await response.blob();
+            if (!blob.type.startsWith("image/")) throw new Error("Camera frame returned a non-image response.");
+            const imageUrl = URL.createObjectURL(blob);
+            const preview = byId("camera-preview");
+            const previousUrl = cameraFrameUrl;
+            cameraFrameUrl = imageUrl;
+            preview.onload = () => {
+              if (previousUrl) URL.revokeObjectURL(previousUrl);
+              preview.onload = null;
+            };
+            preview.src = imageUrl;
+          } else {
+            await new Promise((resolve) => window.setTimeout(resolve, 250));
+          }
+        } catch (error) {
+          byId("camera-message").textContent = "Local camera preview is unavailable; driver status remains subject to freshness checks.";
+          console.warn("Privacy-filtered camera preview unavailable:", error);
+        } finally {
+          if (analysis.cameraLive) cameraFrameTimer = window.setTimeout(refreshCameraFrame, 300);
+        }
+      }
+
+      function clearCameraFrame() {
+        if (cameraFrameTimer !== null) {
+          window.clearTimeout(cameraFrameTimer);
+          cameraFrameTimer = null;
+        }
+        const preview = byId("camera-preview");
+        preview.removeAttribute("src");
+        if (cameraFrameUrl) {
+          URL.revokeObjectURL(cameraFrameUrl);
+          cameraFrameUrl = null;
+        }
+      }
+
+      async function startCamera() {
+        const button = byId("camera-button");
+        if (!["http:", "https:"].includes(window.location.protocol)) {
+          byId("camera-message").textContent = "Open http://127.0.0.1:5000/dashboard to start local camera analysis.";
+          return;
+        }
+        button.disabled = true;
+        button.textContent = "Requesting…";
+        try {
+          const result = await apiRequest("camera/start", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ camera_index: 0 })
+          });
+          if (result.status !== "LIVE_CAMERA") {
+            const status = result.status && result.status !== "UNKNOWN" ? result.status : "status unavailable";
+            throw new Error(`Camera did not start (${status}).`);
+          }
+          let firstFrameReady = false;
+          for (let attempt = 0; attempt < 20; attempt += 1) {
+            try {
+              const frameResponse = await fetch(`${API_PREFIX}camera/frame`, { cache: "no-store" });
+              if (frameResponse.ok) {
+                firstFrameReady = true;
+                break;
+              }
+            } catch (error) {
+              console.warn("Waiting for first camera frame:", error);
+            }
+            await new Promise((resolve) => window.setTimeout(resolve, 250));
+          }
+          if (!firstFrameReady) {
+            throw new Error("Camera started, but the first preview frame was not available.");
+          }
+          cameraStartedHere = true;
+          byId("camera-message").textContent = "Local driver analysis started. Preview is privacy-filtered; frames are not saved.";
+        } catch (error) {
+          byId("camera-message").textContent = error.message || "Local camera could not be started.";
+          console.warn("Local camera analysis could not start:", error);
+          button.textContent = "Start Webcam";
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      async function stopCamera() {
+        clearCameraFrame();
+        cameraStartedHere = false;
+        try {
+          await apiRequest("camera/stop", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+        } catch (error) {
+          console.warn("Local camera stop request failed:", error);
+        }
+        byId("camera-frame").classList.remove("is-live");
+        byId("camera-title").textContent = "Camera is off";
+        byId("camera-message").textContent = "Camera analysis is off. Start Webcam to resume local processing.";
+        byId("camera-tag").textContent = "CAMERA OFF";
+        byId("camera-button").textContent = "Start Webcam";
+      }
+
+      function toggleMute() {
+        if (!highRiskAlertVisible) return;
+        muted = !muted;
+        byId("mute-button").textContent = muted ? "Unmute" : "Mute";
+        byId("mute-button").setAttribute("aria-pressed", String(muted));
+        updateBuzzer();
+      }
+
+      byId("assistant-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const input = byId("assistant-input");
+        submitAssistantQuestion(input.value);
+        input.value = "";
+      });
+
+      document.querySelectorAll("[data-assistant-question]").forEach((button) => {
+        button.addEventListener("click", () => submitAssistantQuestion(button.dataset.assistantQuestion));
+      });
+
+      byId("camera-button").addEventListener("click", () => {
+        if (analysis.cameraLive) void stopCamera();
+        else void startCamera();
+      });
+      byId("theme-toggle").addEventListener("click", () => {
+        setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+      });
+      byId("mute-button").addEventListener("click", toggleMute);
+      document.addEventListener("click", primeAudio);
+      document.addEventListener("keydown", primeAudio);
+
+      window.addEventListener("pagehide", () => {
+        stopBuzzer();
+        if (cameraStartedHere && ["http:", "https:"].includes(window.location.protocol)) {
+          fetch(`${API_PREFIX}camera/stop`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: "{}",
+            keepalive: true
+          }).catch((error) => console.warn("Could not stop local camera on page exit:", error));
+        }
+      });
+
+      drawTicks();
+      loadStore();
+      loadTheme();
+      byId("event-total").textContent = String(store.total);
+      updateClock();
+      window.setInterval(updateClock, 1000);
+      setUnavailable();
+      void pollBackend();
+    })();
+  </script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/js/accident-map.js?v=1"></script>
+</body>
+</html>

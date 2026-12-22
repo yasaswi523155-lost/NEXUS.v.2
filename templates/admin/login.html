@@ -1,0 +1,101 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Administrator sign in" %} | NEXUS{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/login.css' %}" {% csp_nonce_attr %}>
+  <link rel="stylesheet" href="{% static 'predictor/admin.css' %}" {% csp_nonce_attr %}>
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block branding %}
+  <div id="site-name">
+    <a href="{% url 'admin:index' %}" class="admin-login-brand">
+      <span class="admin-login-mark" aria-hidden="true">N</span>
+      <span>NEXUS</span>
+    </a>
+  </div>
+  <div class="admin-login-intro">
+    <p class="admin-login-kicker">{% translate "SYSTEM ADMINISTRATION" %}</p>
+    <h1>{% translate "Welcome back." %}</h1>
+    <p>{% translate "Sign in to manage project records and administration settings." %}</p>
+  </div>
+  <p class="admin-login-local">
+    <span aria-hidden="true"></span>
+    {% translate "LOCAL ADMINISTRATOR ACCESS" %}
+  </p>
+{% endblock %}
+
+{% block content %}
+    <div class="admin-login-panel" aria-label="{% translate 'Administrator sign in' %}">
+      <div class="admin-login-heading">
+        <p class="admin-login-kicker">{% translate "SECURE SIGN IN" %}</p>
+        <h2>{% translate "Administrator login" %}</h2>
+        <p>{% translate "Enter your administrator credentials to continue." %}</p>
+      </div>
+
+      {% if form.errors and not form.non_field_errors %}
+        <p class="errornote" role="alert">
+          {% blocktranslate count counter=form.errors.items|length %}
+            Please correct the error below.
+          {% plural %}
+            Please correct the errors below.
+          {% endblocktranslate %}
+        </p>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}
+          <p class="errornote" role="alert">{{ error }}</p>
+        {% endfor %}
+      {% endif %}
+
+      {% if user.is_authenticated %}
+        <p class="errornote" role="alert">
+          {% blocktranslate trimmed %}
+            You are authenticated as {{ username }}, but are not authorized to
+            access this page. Sign in with an administrator account.
+          {% endblocktranslate %}
+        </p>
+      {% endif %}
+
+      <form action="{{ app_path }}" method="post" id="login-form">
+        {% csrf_token %}
+        <div class="form-row">
+          {{ form.username.errors }}
+          <label for="{{ form.username.id_for_label }}">{% translate "Username" %}</label>
+          {{ form.username }}
+        </div>
+        <div class="form-row">
+          {{ form.password.errors }}
+          <label for="{{ form.password.id_for_label }}">{% translate "Password" %}</label>
+          {{ form.password }}
+          <input type="hidden" name="next" value="{{ next }}">
+        </div>
+
+        {% url 'admin_password_reset' as password_reset_url %}
+        {% if password_reset_url %}
+          <div class="password-reset-link">
+            <a href="{{ password_reset_url }}">{% translate "Forgot your login credentials?" %}</a>
+          </div>
+        {% endif %}
+
+        <div class="submit-row">
+          <button type="submit">
+            {% translate "Sign in" %}
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </form>
+
+      <p class="admin-login-footnote">{% translate "Access is limited to authorized administrators." %}</p>
+    </div>
+{% endblock %}

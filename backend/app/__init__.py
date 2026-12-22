@@ -1,0 +1,1 @@
+"""Laptop testing application components."""

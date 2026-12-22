@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import module_card %}
+
+{% block title %}NEXUS · Local road safety{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">INTELLIGENT TRANSPORT OPERATIONS</p>
+  <h1>Road safety, made <span>operational.</span></h1>
+  <p class="lead">A local-first monitoring console for road-side telemetry, driver safety, risk context, and emergency awareness—built to make every signal and every limitation visible.</p>
+  <div class="hero-actions">
+    <a class="button-primary" href="{{ url_for('main.dashboard') }}">Enter operations center <span aria-hidden="true">→</span></a>
+    <a class="button-secondary" href="{{ url_for('main.section', slug='ai-modules') }}">Explore system modules</a>
+  </div>
+  <div class="notice" role="status">
+    <strong>LOCAL DEMONSTRATION.</strong>
+    No road-side hardware, vehicle detector, accident-event detector, or trained NEXUS prediction model is connected. Webcam monitoring is opt-in; generated values are labelled as simulation.
+  </div>
+</section>
+
+<section class="content-panel">
+  <div class="section-title">
+    <div>
+      <p class="eyebrow">MODULAR OPERATIONS</p>
+      <h2>One safety workflow. Six focused modules.</h2>
+    </div>
+    <span class="status-pill">STATUS-DRIVEN</span>
+  </div>
+  <div class="module-grid">
+    {% for code, name, status in modules %}
+    {{ module_card(code, name, status) }}
+    {% endfor %}
+  </div>
+</section>
+
+<section class="content-panel two-column">
+  <div>
+    <p class="eyebrow">PRIVACY BY DESIGN</p>
+    <h2>Processing stays local</h2>
+    <p class="body-copy">Camera data is processed locally and only after an explicit start action. Raw images are not retained, and identity recognition is out of scope.</p>
+  </div>
+  <div>
+    <p class="eyebrow">TRANSPARENT TELEMETRY</p>
+    <h2>Every value has a source</h2>
+    <p class="body-copy">Validated API readings, local camera state, experimental estimates, and generated demonstration values are kept distinct. Missing or stale input remains UNKNOWN.</p>
+  </div>
+</section>
+{% endblock %}
