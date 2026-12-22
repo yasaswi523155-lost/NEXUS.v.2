@@ -29,6 +29,25 @@ class SerialBridge:
         # Epoch seconds are unlikely to collide with device sequence counters
         # and remain monotonically usable after bridge restarts.
         self.sequence = int(time.time())
+        self.status_data = {
+            "state": "STARTING",
+            "port": port,
+            "detail": "Serial bridge starting.",
+            "last_packet_at": None,
+        }
+        self._status_lock = threading.Lock()
+
+    def status(self) -> dict:
+        with self._status_lock:
+            return dict(self.status_data)
+
+    def set_status(self, state: str, port: str | None = None, detail: str | None = None) -> None:
+        with self._status_lock:
+            self.status_data["state"] = state
+            if port:
+                self.status_data["port"] = port
+            if detail:
+                self.status_data["detail"] = detail
 
     @staticmethod
     def auto_detect_port() -> str | None:
@@ -50,6 +69,7 @@ class SerialBridge:
         self._stop.set()
         if self._thread:
             self._thread.join(timeout=2)
+        self.set_status("STOPPED", detail="Serial bridge stopped.")
 
     def _run(self) -> None:
         connection = None
@@ -57,9 +77,11 @@ class SerialBridge:
             try:
                 port = self.port or self.auto_detect_port()
                 if not port:
+                    self.set_status("WAITING", detail="No ESP32/USB-UART COM port detected.")
                     time.sleep(2)
                     continue
                 connection = serial.Serial(port, self.baud_rate, timeout=1)
+                self.set_status("CONNECTED", port, f"Serial port {port} opened.")
                 while not self._stop.is_set():
                     raw = connection.readline()
                     if not raw:
@@ -74,9 +96,13 @@ class SerialBridge:
                     try:
                         packet = json.loads(match.group(1))
                         self._publish(packet)
+                        with self._status_lock:
+                            self.status_data["last_packet_at"] = datetime.now(timezone.utc).isoformat()
                     except (json.JSONDecodeError, KeyError, ValueError):
+                        self.set_status("CONNECTED", port, "Serial port open; packet format/JSON invalid.")
                         continue
             except (serial.SerialException, OSError):
+                self.set_status("ERROR", getattr(connection, "port", None), "Serial port unavailable or in use.")
                 time.sleep(2)
             finally:
                 if connection is not None:
@@ -85,6 +111,7 @@ class SerialBridge:
                     except Exception:
                         pass
                     connection = None
+                    self.set_status("DISCONNECTED", port if 'port' in locals() else None, "Serial port closed.")
 
     def _publish(self, packet: dict) -> None:
         timestamp = datetime.now(timezone.utc).isoformat()

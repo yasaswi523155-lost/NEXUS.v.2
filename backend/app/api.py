@@ -72,6 +72,7 @@ async def safety_context(request: Request):
         """SELECT id, category, severity, title, message, timestamp
            FROM alerts WHERE acknowledged = 0 ORDER BY id DESC LIMIT 50"""
     ).fetchall()
+    serial_bridge = getattr(request.app.state, "serial_bridge", None)
     return {
         "mode": snapshot["mode"],
         "simulation": snapshot["simulation"],
@@ -105,6 +106,12 @@ async def safety_context(request: Request):
         "traffic": {
             "status": "SIMULATED" if sensor_is_simulated else "NOT_MEASURED",
             "speed_kmh": snapshot["demo"].get("speed_kmh") if sensor_is_simulated else None,
+        },
+        "hardware_serial": serial_bridge.status() if serial_bridge is not None else {
+            "state": "DISABLED",
+            "port": None,
+            "detail": "Serial bridge is disabled.",
+            "last_packet_at": None,
         },
     }
 

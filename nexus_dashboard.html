@@ -1336,7 +1336,16 @@
             : "Camera is off";
 
         byId("esp32-check").dataset.ready = String(sensorReady);
-        byId("esp32-input-status").textContent = sensorReady ? "Connected" : "Waiting for sensor";
+        const serial = contextData && contextData.hardware_serial || {};
+        byId("esp32-input-status").textContent = sensorReady
+          ? "Connected"
+          : serial.state === "CONNECTED"
+            ? "Serial connected · Waiting for valid packet"
+            : serial.state === "WAITING"
+              ? "Waiting for USB COM port"
+              : serial.state === "ERROR"
+                ? "Serial error"
+                : "Waiting for sensor";
         byId("camera-check").dataset.ready = String(next.cameraLive === true);
         byId("camera-input-status").textContent = cameraStatus;
 
@@ -1468,7 +1477,21 @@
         analysis = analyzeContext(data);
         const sensorLive = analysis.validity.liveSource && analysis.validity.any;
         setBadge("api-badge", "API · CONNECTED", true);
-        setBadge("esp32-badge", sensorLive ? "ESP32 · CONNECTED" : "ESP32 · WAITING FOR SENSOR", sensorLive);
+        const serial = data.hardware_serial || {};
+        const serialLabel = serial.port ? ` · ${serial.port}` : "";
+        setBadge(
+          "esp32-badge",
+          sensorLive
+            ? `ESP32 · CONNECTED${serialLabel}`
+            : serial.state === "CONNECTED"
+              ? `ESP32 · SERIAL CONNECTED${serialLabel}`
+              : serial.state === "WAITING"
+                ? "ESP32 · COM PORT WAITING"
+                : serial.state === "ERROR"
+                  ? "ESP32 · SERIAL ERROR"
+                  : "ESP32 · WAITING FOR SENSOR",
+          sensorLive || serial.state === "CONNECTED"
+        );
         byId("assistant-state").textContent = "LOCAL RULES · LIVE CONTEXT";
         updateCards(analysis);
         updateRiskMeter(analysis);
