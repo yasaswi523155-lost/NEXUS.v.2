@@ -1,5 +1,6 @@
 
 #include <Arduino.h>
+#include <math.h>
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
 
@@ -32,7 +33,8 @@ LiquidCrystal_I2C lcd(LCD_ADDRESS, 16, 2);
 const float CRITICAL_DISTANCE = 30.0;
 const float WARNING_DISTANCE = 100.0;
 
-const int DARK_LEVEL = LOW;
+// LDR divider orientation and threshold depend on the physical circuit.
+// Set by calibration/bench test; 1200 is a safe starting value for 0-4095 ADC.
 const int DARK_ADC_THRESHOLD = 1200;
 
 // Number of samples used for lighting classification
@@ -78,16 +80,13 @@ float readDistance(int trigPin, int echoPin) {
 
   digitalWrite(trigPin, LOW);
 
-  unsigned long duration =
-    pulseIn(echoPin, HIGH, 25000);
+  unsigned long duration = pulseIn(echoPin, HIGH, 25000);
 
   if (duration == 0) return -1;
 
   float distance = duration * 0.0343 / 2.0;
 
-  if (distance < 2 || distance > 400) {
-    return -1;
-  }
+  if (!isfinite(distance) || distance < 2 || distance > 400) return -1;
 
   return distance;
 }
@@ -102,6 +101,8 @@ void readLightCondition() {
 
   for (int i = 0; i < LIGHT_SAMPLES; i++) {
 
+    // GPIO34 is ADC-only. This threshold assumes darker conditions reduce
+    // ADC reading. Reverse/adjust after testing the physical divider.
     if (analogRead(LDR_PIN) < DARK_ADC_THRESHOLD) {
       darkCount++;
     }
@@ -340,8 +341,12 @@ void setup() {
   digitalWrite(TRIG2, LOW);
   digitalWrite(BUZZER_PIN, LOW);
 
+  // Buzzer: do not power a 5 V active buzzer directly from GPIO25.
+  // Use a suitable transistor/MOSFET stage with flyback/current protection.
   Wire.begin(SDA_PIN, SCL_PIN);
 
+  // HC-SR04 Echo outputs are 5 V on common modules. Each Echo must be
+  // reduced to <=3.3 V with a voltage divider or level shifter before use.
   lcd.init();
   lcd.backlight();
 
