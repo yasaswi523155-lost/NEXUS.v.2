@@ -1,0 +1,433 @@
+:root,
+html[data-theme="light"] {
+  --primary: #128b83;
+  --secondary: #17364b;
+  --accent: #f0b85f;
+  --header-bg: #102b3d;
+  --header-branding-color: #f5f8fa;
+  --breadcrumbs-bg: #17364b;
+  --link-fg: #087f78;
+  --link-hover-color: #075e5a;
+  --button-bg: #087f78;
+  --default-button-bg: #087f78;
+  --button-hover-bg: #076c67;
+  --default-button-hover-bg: #076c67;
+}
+
+html[data-theme="dark"] {
+  --primary: #35c6b5;
+  --secondary: #102b3d;
+  --accent: #f0b85f;
+  --primary-fg: #f5f8fa;
+  --body-bg: #111c28;
+  --body-fg: #e8eef3;
+  --body-quiet-color: #a7b6c4;
+  --body-medium-color: #c3ced7;
+  --body-loud-color: #f5f8fa;
+  --header-bg: #102b3d;
+  --header-branding-color: #f5f8fa;
+  --breadcrumbs-bg: #17364b;
+  --link-fg: #61d5c7;
+  --link-hover-color: #a2eee4;
+  --button-fg: #062b2a;
+  --button-bg: #35c6b5;
+  --button-hover-bg: #64ddcf;
+  --default-button-bg: #35c6b5;
+  --default-button-hover-bg: #64ddcf;
+}
+
+.roadguard-admin-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--header-branding-color);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-decoration: none;
+}
+
+.roadguard-admin-brand strong,
+.admin-login-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #f5f8fa;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-decoration: none;
+}
+
+.admin-login-brand strong { color: #43d5bd; }
+
+.roadguard-admin-mark,
+.admin-login-mark {
+  display: inline-grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid rgba(67, 213, 189, .55);
+  border-radius: 9px;
+  color: #43d5bd;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+body.login {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 18% 8%, rgba(35, 91, 104, .44), transparent 38rem),
+    #0d1722;
+  color: #1b2c3b;
+}
+
+.login #container {
+  display: grid;
+  width: min(940px, calc(100% - 40px));
+  min-width: 0;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  margin: clamp(24px, 8vh, 76px) auto;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 18px;
+  background: #f8fafb;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .34);
+}
+
+.login #header {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  min-height: 530px;
+  height: auto;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 34px;
+  background:
+    radial-gradient(circle at 90% 15%, rgba(67, 213, 189, .17), transparent 15rem),
+    linear-gradient(150deg, #173d50, #102637 72%);
+}
+
+.login #branding {
+  display: flex;
+  width: 100%;
+  min-height: 460px;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.login #branding #site-name { width: 100%; flex: 0 0 auto; }
+.login #site-name { margin: 0; }
+.login .roadguard-admin-brand { color: #f5f8fa; }
+
+.admin-login-intro { margin: auto 0; max-width: 330px; }
+.login .admin-login-intro { width: 100%; }
+.admin-login-intro h1 { margin: 0; color: #f5f8fa; font-size: 34px; letter-spacing: -.04em; }
+.admin-login-intro > p:last-child { margin: 12px 0 0; color: #c0d0da; font-size: 13px; line-height: 1.7; }
+.admin-login-local { display: flex; align-items: center; gap: 9px; margin: auto 0 0; color: #a9c1ce; font-size: 9px; font-weight: 750; letter-spacing: .12em; }
+.admin-login-local span { width: 7px; height: 7px; border-radius: 50%; background: #43d5bd; box-shadow: 0 0 0 4px rgba(67, 213, 189, .13); }
+
+.login .main {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 42px clamp(28px, 5vw, 58px);
+  background: #f8fafb;
+}
+
+.login .main #content-start,
+.login #content,
+.login #content-main {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-login-heading { margin-bottom: 27px; }
+.admin-login-kicker {
+  margin: 0 0 10px;
+  color: #138b82;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+.admin-login-heading h2 {
+  margin: 0;
+  color: #142a3b;
+  font-size: clamp(24px, 3vw, 31px);
+  font-weight: 750;
+  letter-spacing: -.04em;
+}
+
+.admin-login-heading > p:last-child {
+  margin: 10px 0 0;
+  color: #617283;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.login #login-form .form-row { margin: 0 0 18px; padding: 0; }
+.login #login-form .form-row label {
+  display: block;
+  margin-bottom: 7px;
+  color: #304558;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.login #login-form .form-row input[type="text"],
+.login #login-form .form-row input[type="password"] {
+  box-sizing: border-box;
+  width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid #cfdae2;
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  color: #182b3a;
+  font-size: 14px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.login #login-form .form-row input[type="text"]:focus,
+.login #login-form .form-row input[type="password"]:focus {
+  border-color: #15988d;
+  box-shadow: 0 0 0 3px rgba(21, 152, 141, .15);
+}
+
+.login .submit-row {
+  margin: 22px 0 0;
+  padding: 0;
+  text-align: left;
+}
+
+.login #login-form .submit-row button {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 7px;
+  background: #087f78;
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 750;
+  transition: background .15s ease, transform .15s ease;
+}
+
+.login #login-form .submit-row button:hover { background: #076b66; }
+.login #login-form .submit-row button:focus-visible { outline: 3px solid #f0b85f; outline-offset: 3px; }
+.login #login-form .submit-row button:active { transform: translateY(1px); }
+
+.login .password-reset-link { margin: 13px 0 0; text-align: right; }
+.login .password-reset-link a { color: #087f78; font-size: 12px; font-weight: 650; }
+.admin-login-footnote {
+  margin: 26px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid #e1e7ec;
+  color: #748493;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.login .errornote {
+  margin: 0 0 16px;
+  padding: 11px 12px;
+  border: 1px solid #f2c5bd;
+  border-radius: 7px;
+  background: #fff2ef;
+  color: #9c3025;
+  font-size: 12px;
+}
+
+.login .errorlist { margin: 0 0 6px; padding: 0; color: #a6372b; font-size: 11px; list-style: none; }
+.login #footer { grid-column: 1 / -1; }
+
+@media (max-width: 680px) {
+  .login #container {
+    width: min(460px, calc(100% - 28px));
+    grid-template-columns: minmax(0, 1fr);
+    margin: 22px auto;
+    border-radius: 14px;
+  }
+
+  .login #header {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 235px;
+    padding: 22px 24px;
+  }
+
+  .login #branding { min-height: 0; }
+  .admin-login-intro { margin: 25px 0 18px; }
+  .admin-login-intro h1 { font-size: 27px; }
+  .admin-login-local { margin: 0; }
+
+  .login .main {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 30px 24px;
+  }
+
+  .login #footer { grid-column: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login #login-form .form-row input,
+  .login #login-form .submit-row button { transition: none; }
+}
+
+.roadguard-dashboard #content { max-width: 1440px; }
+
+.roadguard-admin-hero {
+  margin: 4px 0 16px;
+  padding: clamp(22px, 4vw, 34px);
+  border: 1px solid rgba(67, 213, 189, .2);
+  border-radius: 13px;
+  background:
+    radial-gradient(circle at 88% 8%, rgba(67, 213, 189, .15), transparent 18rem),
+    linear-gradient(130deg, #173d50, #102637 76%);
+  color: #f5f8fa;
+}
+
+.roadguard-admin-kicker {
+  margin: 0 0 9px;
+  color: #56d9c3;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.roadguard-admin-hero h1 {
+  margin: 0;
+  color: #f5f8fa;
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -.04em;
+}
+
+.roadguard-admin-hero > p:not(.roadguard-admin-kicker) {
+  margin: 9px 0 18px;
+  color: #c0d0da;
+  font-size: 12px;
+}
+
+.roadguard-admin-action {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: #35c6b5;
+  color: #082c2a;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.roadguard-admin-action:hover { background: #64ddcf; color: #082c2a; }
+
+.roadguard-admin-status-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.roadguard-admin-status-card {
+  display: flex;
+  min-height: 112px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px;
+  border: 1px solid var(--hairline-color);
+  border-radius: 9px;
+  background: var(--body-bg);
+}
+
+.roadguard-admin-status-card > span {
+  color: var(--body-quiet-color);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.roadguard-admin-status-card strong {
+  margin-top: 15px;
+  color: #b87924;
+  font-size: 11px;
+  letter-spacing: .04em;
+}
+
+.roadguard-admin-status-card strong.status-online { color: #087f78; }
+html[data-theme="dark"] .roadguard-admin-status-card strong.status-online { color: #61d5c7; }
+
+.roadguard-admin-status-card small {
+  margin-top: 6px;
+  color: var(--body-quiet-color);
+  font-size: 10px;
+}
+
+.roadguard-admin-tools {
+  padding: 18px;
+  border: 1px solid var(--hairline-color);
+  border-radius: 10px;
+  background: var(--body-bg);
+}
+
+.roadguard-admin-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.roadguard-admin-section-heading .roadguard-admin-kicker { margin-bottom: 6px; }
+.roadguard-admin-section-heading h2 { margin: 0; font-size: 17px; }
+.roadguard-admin-section-heading > span { color: var(--body-quiet-color); font-size: 10px; }
+.roadguard-admin-tools #content-main { float: none; width: 100%; }
+.roadguard-admin-tools .module { overflow: hidden; border-radius: 7px; }
+
+.roadguard-admin-recent .module {
+  overflow: hidden;
+  border: 1px solid var(--hairline-color);
+  border-radius: 9px;
+  background: var(--body-bg);
+}
+
+.roadguard-admin-recent .module h2 {
+  padding: 12px 14px;
+  background: #17364b;
+  color: #f5f8fa;
+  font-size: 12px;
+}
+
+.roadguard-admin-recent .module h3 {
+  margin: 12px 14px 6px;
+  color: var(--body-fg);
+  font-size: 11px;
+}
+
+.roadguard-admin-recent .actionlist { margin: 0 14px 14px; }
+.roadguard-admin-recent .actionlist li { padding: 8px 0; border-bottom: 1px solid var(--hairline-color); }
+.roadguard-admin-no-activity { margin: 12px 14px 16px; color: var(--body-quiet-color); font-size: 11px; }
+
+@media (max-width: 1000px) {
+  .roadguard-admin-status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .roadguard-admin-section-heading { align-items: flex-start; flex-direction: column; }
+}
+
+@media (max-width: 440px) {
+  .roadguard-admin-status-grid { grid-template-columns: 1fr; }
+  .roadguard-admin-tools { padding: 12px; }
+}

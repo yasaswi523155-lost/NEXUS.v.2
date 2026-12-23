@@ -1,0 +1,14 @@
+.env
+instance/
+logs/
+venv/
+__pycache__/
+*.py[cod]
+.venv/
+.venv*/
+*.sqlite3
+*.db
+*.py[cod]
+.pytest_cache/
+.venv*/
+/esp32_firmware/roadguard_config.py

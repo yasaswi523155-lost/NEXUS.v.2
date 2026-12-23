@@ -1,0 +1,97 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static admin_filters log %}
+
+{% block title %}{% translate "Operations overview" %} | NEXUS{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/dashboard.css' %}" {% csp_nonce_attr %}>
+  <link rel="stylesheet" href="{% static 'predictor/admin.css' %}" {% csp_nonce_attr %}>
+{% endblock %}
+
+{% block coltype %}colMS{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard roadguard-dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+  <section class="roadguard-admin-hero">
+    <p class="roadguard-admin-kicker">{% translate "LOCAL OPERATIONS CONSOLE" %}</p>
+    <h1>{% blocktranslate with name=user.get_short_name|default:user.get_username %}Welcome, {{ name }}{% endblocktranslate %}</h1>
+    <p>{% translate "Manage project records and review the current system setup." %}</p>
+    <a class="roadguard-admin-action" href="{% url 'predict' %}">
+      {% translate "Open prediction workspace" %} <span aria-hidden="true">→</span>
+    </a>
+  </section>
+
+  <section class="roadguard-admin-status-grid" aria-label="{% translate 'System status' %}">
+    <article class="roadguard-admin-status-card">
+      <span>{% translate "Admin session" %}</span>
+      <strong class="status-online">{% translate "ACTIVE" %}</strong>
+      <small>{% translate "Authenticated administrator" %}</small>
+    </article>
+    <article class="roadguard-admin-status-card">
+      <span>{% translate "Cameras and sensors" %}</span>
+      <strong>{% translate "NOT CONNECTED" %}</strong>
+      <small>{% translate "No live readings or frames" %}</small>
+    </article>
+    <article class="roadguard-admin-status-card">
+      <span>{% translate "AI models" %}</span>
+      <strong>{% translate "NOT TRAINED" %}</strong>
+      <small>{% translate "No verified model status" %}</small>
+    </article>
+    <article class="roadguard-admin-status-card">
+      <span>{% translate "Current risk" %}</span>
+      <strong>{% translate "UNKNOWN" %}</strong>
+      <small>{% translate "No live estimate available" %}</small>
+    </article>
+  </section>
+
+  <section class="roadguard-admin-tools">
+    <div class="roadguard-admin-section-heading">
+      <div>
+        <p class="roadguard-admin-kicker">{% translate "PROJECT DATA" %}</p>
+        <h2>{% translate "Administration" %}</h2>
+      </div>
+      <span>{% translate "Use the links below to manage available records." %}</span>
+    </div>
+    <div id="content-main" class="app-list">
+      {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+    </div>
+  </section>
+{% endblock %}
+
+{% block sidebar %}
+  <div id="content-related" class="roadguard-admin-recent">
+    <div class="module" id="recent-actions-module">
+      <h2>{% translate "Recent actions" %}</h2>
+      <h3>{% translate "Your activity" %}</h3>
+      {% get_admin_log 8 as admin_log for_user user %}
+      {% if not admin_log %}
+        <p class="roadguard-admin-no-activity">{% translate "No administrative activity recorded yet." %}</p>
+      {% else %}
+        <ul class="actionlist">
+          {% for entry in admin_log %}
+            <li class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %}changelink{% endif %}{% if entry.is_deletion %}deletelink{% endif %}">
+              <span class="visually-hidden">
+                {% if entry.is_addition %}{% translate "Added:" %}{% elif entry.is_change %}{% translate "Changed:" %}{% elif entry.is_deletion %}{% translate "Deleted:" %}{% endif %}
+              </span>
+              {% if entry.is_deletion or not entry.get_admin_url %}
+                {{ entry.object_repr|to_object_display_value }}
+              {% else %}
+                <a href="{{ entry.get_admin_url }}">{{ entry.object_repr|to_object_display_value }}</a>
+              {% endif %}
+              <br>
+              {% if entry.content_type %}
+                <span class="mini quiet">{{ entry.content_type.name|capfirst }}</span>
+              {% else %}
+                <span class="mini quiet">{% translate "Unknown content" %}</span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block content %}
+<h2>Insights</h2>
+{% if demo %}<div class="alert alert-danger"><b>DEMONSTRATION DATA:</b> the model currently loaded was trained on invented data. Nothing below reflects real accidents. Retrain with a real dataset before presenting findings.</div>{% endif %}
+<h4>Accident hotspots (K-Means clusters)</h4>
+{% if hotspots %}<table class="table bg-white"><thead><tr><th>Cluster</th><th>Records</th><th>% severe</th><th>Centre (lat, lon)</th><th>Common weather</th><th>Common light</th><th>Common road</th></tr></thead><tbody>
+{% for h in hotspots %}<tr><td>{{ h.cluster }}</td><td>{{ h.records }}</td><td>{{ h.severe_percent }}</td><td>{{ h.centre_lat }}, {{ h.centre_lon }}</td><td>{{ h.common_weather }}</td><td>{{ h.common_light }}</td><td>{{ h.common_road_type }}</td></tr>{% endfor %}
+</tbody></table>
+{% else %}<p>No hotspot data. Train with a dataset that has latitude and longitude columns.</p>{% endif %}
+{% if metrics %}
+<h4 class="mt-4">Model performance (computed on held-out test data, {{ metrics.test_rows }} rows)</h4>
+<table class="table bg-white w-auto"><thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody>
+<tr><td>Logistic Regression</td><td>{{ metrics.logistic_regression.accuracy }}</td><td>{{ metrics.logistic_regression.precision }}</td><td>{{ metrics.logistic_regression.recall }}</td><td>{{ metrics.logistic_regression.f1 }}</td></tr>
+<tr><td>Random Forest</td><td>{{ metrics.random_forest.accuracy }}</td><td>{{ metrics.random_forest.precision }}</td><td>{{ metrics.random_forest.recall }}</td><td>{{ metrics.random_forest.f1 }}</td></tr></tbody></table>
+<h5>Random Forest feature importance</h5>
+<ul>{% for k, v in metrics.rf_feature_importance.items %}<li>{{ k }}: {{ v }}</li>{% endfor %}</ul>
+{% endif %}{% endblock %}

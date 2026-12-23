@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}
+<h2>New prediction</h2>
+{% if form.errors %}<div class="alert alert-danger">Please fix the problems marked below.</div>{% endif %}
+<form method="post" class="bg-white p-4 border rounded">{% csrf_token %}
+<div class="row">
+{% for f in form %}
+<div class="col-md-6 mb-3"><label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+{% endfor %}
+</div>
+{% for e in form.non_field_errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+<button class="btn btn-primary">Predict risk</button></form>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<h2>My prediction history</h2>
+{% if records %}<table class="table table-striped bg-white"><thead><tr><th>Date</th><th>Weather</th><th>Light</th><th>Vehicle</th><th>Speed</th><th>Hour</th><th>Risk</th><th>Prob.</th><th></th></tr></thead><tbody>
+{% for r in records %}<tr><td>{{ r.created_at|date:"d M Y H:i" }}</td><td>{{ r.weather }}</td><td>{{ r.light }}</td><td>{{ r.vehicle_type }}</td><td>{{ r.speed_limit }}</td><td>{{ r.hour }}</td><td>{{ r.risk_level }}</td><td>{{ r.probability|floatformat:2 }}</td><td><a href="{% url 'result' r.pk %}">View</a></td></tr>{% endfor %}
+</tbody></table>{% else %}<p>No predictions yet. <a href="{% url 'predict' %}">Make one</a>.</p>{% endif %}
+{% endblock %}
